@@ -1,15 +1,14 @@
 using CleanStats.Core.Contracts;
 using CleanStats.Core.Model;
 using CleanStats.Core.Progress;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.Extensions.Logging;
 
 namespace CleanStats.Infrastructure;
 
-public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
+public class ScanCoordinator(IFileScanner scanner, ILogger<ScanCoordinator> logger) : IScanCoordinator
 {
     private readonly IFileScanner _scanner = scanner ?? throw new ArgumentNullException(nameof(scanner));
+    private readonly ILogger<ScanCoordinator> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     private ScanSummary? _currentSummary;
     public ScanSummary? CurrentSummary => _currentSummary;
     private CancellationTokenSource? _cancellationTokenSource;
@@ -18,7 +17,6 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
     private bool _isScanActive = false;
     private ScanResult? _currentResult;
     public ScanResult? CurrentResult => _currentResult;
-
     public event EventHandler<NotificationProgress> ProgressChanged;
 
     public async Task<ScanSummary> StartScanAsync(ScanOptions options, CancellationToken cancellationToken)
@@ -26,6 +24,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
         CancellationTokenSource? cts = null;
         ScanSummary summary = new ScanSummary();
         bool scanStarted = false;
+        _logger.LogInformation("Iniciando escaneo con opciones: {ScanOptions}", options);
         await _scanLock.WaitAsync(cancellationToken).ConfigureAwait(false);
 
         try
@@ -34,16 +33,19 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
             {
                 if (_isScanActive)
                 {
+                    _logger.LogWarning("Intento de iniciar un escaneo mientras otro está en progreso.");
                     throw new InvalidOperationException("A scan is already in progress.");
                 }
 
                 if (options is null)
                 {
+                    _logger.LogError("Se proporcionaron opciones de escaneo nulas.");
                     throw new ArgumentNullException(nameof(options));
                 }
 
                 if (Directory.Exists(options.RootPath) == false)
                 {
+                    _logger.LogError("La ruta raíz especificada no existe: {RootPath}", options.RootPath);
                     throw new DirectoryNotFoundException($"The specified root path does not exist: {options.RootPath}");
                 }
                 _isScanActive = true;
@@ -70,6 +72,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
         }
         catch (OperationCanceledException)
         {
+            _logger.LogInformation("Escaneo cancelado. Estado: {ScanStatus}", summary.Status);
             if (summary.Status == ScanStatus.InProgress || summary.Status == ScanStatus.NotStarted)
             {
                 summary.UpdateScanStatus(ScanStatus.Cancelled);
@@ -78,6 +81,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
         }
         catch (Exception)
         {
+            _logger.LogError("Error durante el escaneo. Estado: {ScanStatus}", summary.Status);
             if (summary.Status == ScanStatus.InProgress)
             {
                 summary.UpdateScanStatus(ScanStatus.Failed);
@@ -92,6 +96,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
             {
                 if (scanStarted)
                 {
+                    _logger.LogInformation("Finalizando escaneo. Estado: {ScanStatus}", summary.Status);
                     _isScanActive = false;
                 }
 
@@ -107,6 +112,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
             }
             finally
             {
+                _logger.LogInformation("Liberando el bloqueo de escaneo.");
                 _scanLock.Release();
             }
         }
@@ -114,6 +120,7 @@ public class ScanCoordinator(IFileScanner scanner) : IScanCoordinator
 
     public void CancelScan()
     {
+        _logger.LogInformation("Solicitud de cancelación de escaneo recibida.");
         lock (_scanLockObject)
         {
             if (_cancellationTokenSource != null &&

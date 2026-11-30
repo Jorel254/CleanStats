@@ -55,7 +55,10 @@ public class FileClassifier : IFileClassifier
         {
             reasons.Add(ClassificationReason.RequiresManualReview);
         }
-        if (hasLastModificationDate && fileEntry.LastModified <= DateTime.UtcNow.AddDays(-90))
+        DateTime ageThreshold = DateTime.UtcNow.AddDays(-90);
+
+        if (hasLastModificationDate &&
+            fileEntry.LastModified <= ageThreshold)
         {
             reasons.Add(ClassificationReason.ExceedsAgeThreshold);
         }
@@ -119,7 +122,7 @@ public class FileClassifier : IFileClassifier
     }
     private ClassificationStatus GetClassificationStatus(IEnumerable<ClassificationReason> reasons)
     {
-        if (reasons.Contains(ClassificationReason.RequiresManualReview))
+        if (reasons.Contains(ClassificationReason.RequiresManualReview) || reasons.Contains(ClassificationReason.NoMatchingRule))
         {
             return ClassificationStatus.PendingReview;
         }

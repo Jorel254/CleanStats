@@ -5,276 +5,268 @@
         Title="CleanStats" Width="1600" Height="1320" MaxHeight="1320" MaxWidth="1600"
         WindowStartupLocation="CenterScreen" Background="#1F1F1F"
         FontFamily="Segoe UI" Foreground="#C0C0C0">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="26,24,26,20">
-            <TabControl Style="{StaticResource TabCard}">
-                <TabItem Header="Resumen" Style="{StaticResource TabLinea}">
-                    <StackPanel  Effect="{StaticResource SombraTarjeta}" Margin="12" >
-                        <Grid ColumnDefinitions="*,auto"  VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Rojo}">
-                                    <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <StackPanel  Margin="14" VerticalAlignment="Center">
-                                    <TextBlock Text="CleanStats" FontSize="32" FontWeight="Bold" Foreground="#FFFFFF"/>
-                                    <TextBlock Text="Analiza archivos sin modificar el sistema" FontSize="16" Foreground="{StaticResource PlataTenue}" Margin="0,2,0,0"/>
-                                </StackPanel>
-                            </StackPanel>
-                            <Border Grid.Column="1" Width="200" Height="30" CornerRadius="5" Background="{StaticResource Rojo}" DockPanel.Dock="Right">
-                                <TextBlock Text="Escaneo local" FontSize="20" FontWeight="Bold" Foreground="White"  Padding="2" TextAlignment="Center"/>
-                            </Border>
-                        </Grid>
-
-                        <Grid  Effect="{StaticResource SombraTarjeta}" Margin="5">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="5" Padding="18">
-                                <StackPanel>
-                                    <TextBlock Text="UBICACIÓN DEL ESCANEO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
-                                    <Grid Margin="0,14,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Width="46" Height="46" CornerRadius="10" Background="{StaticResource RojoSuave}">
-                                            <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource RojoClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                                            <TextBlock Text="Carpeta seleccionada" FontSize="11" Foreground="{StaticResource PlataTenue}"/>
-                                            <TextBlock x:Name="TxtRuta" Text="C:\Users\Usuario" FontFamily="Consolas" FontSize="14" Foreground="{StaticResource Plata}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="2" Style="{StaticResource BotonChico}" Content="Cambiar" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip="Elegir carpeta" x:Name="BtnCambiarRuta" Click="BtnCambiarRuta_Click" />
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-
-                            <Border Grid.Column="1" Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1"  Effect="{StaticResource SombraTarjeta}" Margin="5" Padding="18">
-                                <StackPanel>
-                                    <TextBlock Text="OPCIONES" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
-                                    <CheckBox x:Name="ChkOcultos" Style="{StaticResource Toggle}" Content="Incluir archivos y directorios ocultos" Margin="0,12,0,0"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <Border Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="20,18">
-                            <StackPanel>
-                                <TextBlock Text="PROGRESO DEL ESCANEO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
-
-                                <UniformGrid Columns="3" Margin="14">
-                                    <Grid ColumnDefinitions="auto,*">
-                                        <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Folder.png" Margin="40,0,0,0" Stretch="Uniform"/>
-                                        <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
-                                            <TextBlock x:Name="TxtEncontrados" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
-                                            <TextBlock Text="Encontrados" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="auto,*">
-                                        <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Procesado.png" Margin="40,0,0,0" Stretch="Uniform"/>
-                                        <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
-                                            <TextBlock x:Name="TxtProcesados" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
-                                            <TextBlock Text="Procesados" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <Grid ColumnDefinitions="auto,*">
-                                        <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Fallidos.png" Margin="40,0,0,0" Stretch="Uniform"/>
-                                        <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
-                                            <TextBlock x:Name="TxtErrores" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
-                                            <TextBlock Text="Con errores" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
-                                        </StackPanel>
-                                    </Grid>
-                                </UniformGrid>
-                            </StackPanel>
+    <TabControl Style="{StaticResource TabCard}">
+        <TabItem Header="Resumen" Style="{StaticResource TabLinea}">
+            <StackPanel  Effect="{StaticResource SombraTarjeta}" Margin="12" >
+                <Grid ColumnDefinitions="*,auto"  VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="44" Height="44"  Background="{StaticResource Rojo}">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
+                        <StackPanel  Margin="14" VerticalAlignment="Center">
+                            <TextBlock Text="CleanStats" FontSize="32" FontWeight="Bold" Foreground="#FFFFFF"/>
+                            <TextBlock Text="Analiza archivos sin modificar el sistema" FontSize="16" Foreground="{StaticResource PlataTenue}" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="200" Height="30"  Background="{StaticResource Rojo}" DockPanel.Dock="Right">
+                        <TextBlock Text="Escaneo local" FontSize="20" FontWeight="Bold" Foreground="White"  Padding="2" TextAlignment="Center"/>
+                    </Border>
+                </Grid>
 
-                        <StackPanel Orientation="Horizontal" 
+                <Grid  Effect="{StaticResource SombraTarjeta}" Margin="5">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Background="{StaticResource Tarjeta}"  BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="5" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="UBICACIÓN DEL ESCANEO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="46" Height="46"  Background="{StaticResource RojoSuave}">
+                                    <TextBlock Text="&#xE838;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{StaticResource RojoClaro}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Carpeta seleccionada" FontSize="11" Foreground="{StaticResource PlataTenue}"/>
+                                    <TextBlock x:Name="TxtRuta" Text="C:\Users\Usuario" FontFamily="Consolas" FontSize="14" Foreground="{StaticResource Plata}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource BotonChico}" Content="Cambiar" VerticalAlignment="Center" Margin="12,0,0,0" ToolTip="Elegir carpeta" x:Name="BtnCambiarRuta" Click="BtnCambiarRuta_Click" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="{StaticResource Tarjeta}" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1"  Effect="{StaticResource SombraTarjeta}" Margin="5" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="OPCIONES" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+                            <CheckBox x:Name="ChkOcultos" Style="{StaticResource Toggle}" Content="Incluir archivos y directorios ocultos" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Border Background="{StaticResource Tarjeta}"  BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="PROGRESO DEL ESCANEO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+
+                        <UniformGrid Columns="3" Margin="14">
+                            <Grid ColumnDefinitions="auto,*">
+                                <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Folder.png" Margin="40,0,0,0" Stretch="Uniform"/>
+                                <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
+                                    <TextBlock x:Name="TxtEncontrados" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Encontrados" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="auto,*">
+                                <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Procesado.png" Margin="40,0,0,0" Stretch="Uniform"/>
+                                <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
+                                    <TextBlock x:Name="TxtProcesados" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Procesados" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="auto,*">
+                                <Image Width="80" Height="80" VerticalAlignment="Center" HorizontalAlignment="Left" Source="/Assests/Fallidos.png" Margin="40,0,0,0" Stretch="Uniform"/>
+                                <StackPanel Grid.Column="1" Margin="10" HorizontalAlignment="Center" >
+                                    <TextBlock x:Name="TxtErrores" Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="Con errores" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
+                                </StackPanel>
+                            </Grid>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" 
               Effect="{StaticResource SombraTarjeta}" Margin="12" HorizontalAlignment="Center" >
-                            <StackPanel>
-                                <TextBlock
+                    <StackPanel>
+                        <TextBlock
                           Text="Archivos procesados"
                           FontSize="18"
                           FontWeight="SemiBold"
                           Foreground="White"
                           HorizontalAlignment="Center"
                           Margin="0,0,0,15"/>
-                                <Border Background="{StaticResource Tarjeta}" CornerRadius="10"
+                        <Border Background="{StaticResource Tarjeta}" 
                         BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1"
                         Effect="{StaticResource SombraTarjeta}" Margin="2" Padding="18">
-                                    <lvc:CartesianChart
+                            <lvc:CartesianChart
                       Series="{Binding chartsGraph.Series}"
                       XAxes="{Binding chartsGraph.XAxes}"
                       Background="Transparent"
                       Width="400"
                       Height="400" />
-                                </Border>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock
                       Text="Archivos por categoría"
                       FontSize="18"
                       FontWeight="SemiBold"
                       Foreground="White"
                       HorizontalAlignment="Center"
                       Margin="0,0,0,15"/>
-                                <Border Background="{StaticResource Tarjeta}" CornerRadius="10"
+                        <Border Background="{StaticResource Tarjeta}"
                           BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1"
                           Effect="{StaticResource SombraTarjeta}" Margin="2" Padding="18">
-                                    <lvc:PieChart
+                            <lvc:PieChart
                             Series="{Binding rowGraph.Series}"
                             Background="Transparent"
                             Width="400"
                             Height="400" />
-                                </Border>
-                            </StackPanel>
-                            <StackPanel>
-                                <TextBlock
+                        </Border>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock
                       Text="Espacio de almacenamiento ocupado por categoría"
                       FontSize="18"
                       FontWeight="SemiBold"
                       Foreground="White"
                       HorizontalAlignment="Center"
                       Margin="0,0,0,15"/>
-                                <Border Background="{StaticResource Tarjeta}" CornerRadius="10"
+                        <Border Background="{StaticResource Tarjeta}"
                     BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1"
                     Effect="{StaticResource SombraTarjeta}" Margin="2" Padding="18">
-                                    <lvc:PieChart
+                            <lvc:PieChart
                       Series="{Binding storageGraph.Series}"
                       Background="Transparent"
                       Width="400"
                       Height="400" />
-                                </Border>
-                            </StackPanel>
-                        </StackPanel>
-
-
-                        <Grid Margin="18">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition/>
-                                <ColumnDefinition Width="14"/>
-                                <ColumnDefinition/>
-                            </Grid.ColumnDefinitions>
-                            <Button x:Name="BtnIniciar" Style="{StaticResource BotonRojo}" Click="BtnIniciar_Click" >
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="17"
-                       VerticalAlignment="Center"/>
-                                    <TextBlock Text="Iniciar escaneo" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="BtnCancelar" Grid.Column="2" Style="{StaticResource BotonContorno}"
-                IsEnabled="False" Click="BtnCancelar_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE71A;" FontFamily="Segoe MDL2 Assets" FontSize="17"
-                       VerticalAlignment="Center"/>
-                                    <TextBlock Text="Cancelar" Margin="10,0,0,0" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0" HorizontalAlignment="Center">
-                            <Ellipse x:Name="PuntoEstado" Width="8" Height="8" Fill="#C0C0C0"
-                 VerticalAlignment="Center"/>
-                            <TextBlock x:Name="TxtEstado" Text="Listo para escanear." FontSize="12"
-                   Foreground="{StaticResource PlataTenue}" Margin="8,0,0,0"/>
-                        </StackPanel>
-                    </StackPanel>
-                </TabItem>
-
-                <TabItem Header="Archivos"  Style="{StaticResource TabLinea}">
-                    <Border Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="18">
-                        <StackPanel>
-                            <TextBlock Text="ARCHIVOS ANALIZADOS" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
-
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Archivos procesados" FontSize="12" Foreground="{StaticResource PlataTenue}"  Margin="3"/>
-                                <TextBlock Text="Categoría" FontSize="12" Grid.Column="1" Foreground="{StaticResource PlataTenue}" HorizontalAlignment="Right" Margin="3"/>
-                                <TextBlock Text="Clasificación" FontSize="12" Grid.Column="2" Foreground="{StaticResource PlataTenue}" HorizontalAlignment="Right" Margin="3"/>
-                            </Grid>
-
-                            <Border Height="1" Background="{StaticResource TarjetaBorde}" Margin="0,12,0,0"/>
-                            <ListView x:Name="ListaArchivos"
-                                  MaxHeight="730"
-                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                  ScrollViewer.CanContentScroll="True"
-                                  VirtualizingPanel.IsVirtualizing="True"
-                                  VirtualizingPanel.VirtualizationMode="Recycling"
-                                  BorderThickness="0"
-                                  Background="Transparent">
-                                <ListView.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <VirtualizingStackPanel/>
-                                    </ItemsPanelTemplate>
-                                </ListView.ItemsPanel>
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,12,0,0">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition/>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding FileName}" FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding FilePath}"  FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                                <TextBlock Text="{Binding ReadableFileSize}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                            </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource EtiquetaCat}" Margin="12,0,0,0" Padding="5">
-                                                <TextBlock Style="{StaticResource EtiquetaCatTexto}" Text="{Binding ReadableCategory}"/>
-                                            </Border>
-                                            <Border Grid.Column="2" Style="{StaticResource EtiquetaStatus}" Margin="12,0,0,0" Padding="5">
-                                                <TextBlock Style="{StaticResource EtiquetaStatTexto}" Text="{Binding ReadableStatus}"/>
-                                            </Border>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
-                            <TextBlock x:Name="TxtNotaLista" FontSize="11" TextWrapping="Wrap"
-                     Foreground="{StaticResource PlataTenue}" Margin="0,12,0,0"/>
-                        </StackPanel>
-                    </Border>
-
-                </TabItem>
-
-                <TabItem Header="Estadísticas"  Style="{StaticResource TabLinea}">
-                    <StackPanel>
-                        <Border Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="20,18">
-                            <StackPanel>
-                                <TextBlock Text="ESPACIO TOTAL ANALIZADO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
-                                <StackPanel>
-                                    <TextBlock Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Left" x:Name="EspacioTotal"/>
-                                    <TextBlock Text="Archivos procesados correctamente" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
-                                </StackPanel>
-                                <Separator/>
-                                <UniformGrid Columns="2">
-                                    <TextBlock Text="ESPACIO CLASIFICADO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
-                                    <TextBlock Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioClasificado"/>
-                                </UniformGrid>
-                                <UniformGrid Columns="2">
-                                    <TextBlock Text="PENDIENTE DE REVISIÓN" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
-                                    <TextBlock  Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioPendiente"/>
-                                </UniformGrid>
-                                <UniformGrid Columns="2">
-                                    <TextBlock Text="SIN CLASIFICAR" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
-                                    <TextBlock  Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioSinClasificar"/>
-                                </UniformGrid>
-                                <TextBlock Text="Estos valores son resultado del último análisis" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
-                            </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource Tarjeta}" CornerRadius="10" BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="18">
-                            <StackPanel>
-                                <TextBlock Text="Incidentes detectados" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+                    </StackPanel>
+                </StackPanel>
 
-                                <Separator/>
-                                <ListView x:Name="ListaIssues"
+
+                <Grid Margin="18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="BtnIniciar" Style="{StaticResource BotonRojo}" Click="BtnIniciar_Click" >
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                       VerticalAlignment="Center"/>
+                            <TextBlock Text="Iniciar escaneo" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="BtnCancelar" Grid.Column="2" Style="{StaticResource BotonContorno}"
+                IsEnabled="False" Click="BtnCancelar_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE71A;" FontFamily="Segoe MDL2 Assets" FontSize="17"
+                       VerticalAlignment="Center"/>
+                            <TextBlock Text="Cancelar" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0" HorizontalAlignment="Center">
+                    <Ellipse x:Name="PuntoEstado" Width="8" Height="8" Fill="#C0C0C0"
+                 VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtEstado" Text="Listo para escanear." FontSize="12"
+                   Foreground="{StaticResource PlataTenue}" Margin="8,0,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="Archivos"  Style="{StaticResource TabLinea}">
+            <Border Background="{StaticResource DG_Tarjeta}" BorderBrush="{StaticResource DG_Borde}" BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="#000000"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Margin="24,20,24,0">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource InsigniaConteo}">
+                            <TextBlock x:Name="TxtConteo" Text="0 archivos" Foreground="{StaticResource DG_Blanco}" FontWeight="SemiBold" FontSize="13"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="4" Height="20" Background="{StaticResource DG_Rojo}" Margin="0,0,10,0"/>
+                            <TextBlock Text="Archivos encontrados" Foreground="{StaticResource DG_Blanco}" FontSize="18" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1" Margin="24,16,24,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtBuscar" Style="{StaticResource CajaBusqueda}" Tag="Buscar archivo o ruta…" />
+                        <ComboBox x:Name="CmbCategoria" Grid.Column="1" Margin="12,0,0,0" Style="{StaticResource ComboFiltro}" />
+                        <ComboBox x:Name="CmbEstado" Grid.Column="2" Margin="12,0,0,0" Style="{StaticResource ComboFiltro}"/>
+                    </Grid>
+
+                    <DataGrid x:Name="ListaArchivos" Grid.Row="2" Margin="12,0,12,12" Style="{StaticResource TablaModerna}" EnableColumnVirtualization="True" ScrollViewer.CanContentScroll="True"
+                              EnableRowVirtualization = "True" VirtualizingPanel.IsVirtualizing = "True" VirtualizingPanel.VirtualizationMode = "Recycling">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="FileName" CanUserSort="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding FileName}" Style="{StaticResource CeldaTitulo}"/>
+                                            <TextBlock Text="{Binding FilePath}" Style="{StaticResource CeldaSubtitulo}" ToolTip="{Binding FilePath}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Tamaño" Width="*" Binding="{Binding ReadableFileSize}" SortMemberPath="ReadableFileSize" CanUserSort="True"/>
+                            <DataGridTextColumn Header="Categoría" Width="*" Binding="{Binding ReadableCategory}" SortMemberPath="ReadableCategory" CanUserSort="True"/>
+                            <DataGridTextColumn Header="Estado" Width="*" Binding="{Binding ReadableStatus}" SortMemberPath="ReadableStatus" CanUserSort="True"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </TabItem>
+
+        <TabItem Header="Estadísticas"  Style="{StaticResource TabLinea}">
+            <StackPanel>
+                <Border Background="{StaticResource Tarjeta}"  BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="20,18">
+                    <StackPanel>
+                        <TextBlock Text="ESPACIO TOTAL ANALIZADO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+                        <StackPanel>
+                            <TextBlock Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Left" x:Name="EspacioTotal"/>
+                            <TextBlock Text="Archivos procesados correctamente" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
+                        </StackPanel>
+                        <Separator/>
+                        <UniformGrid Columns="2">
+                            <TextBlock Text="ESPACIO CLASIFICADO" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
+                            <TextBlock Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioClasificado"/>
+                        </UniformGrid>
+                        <UniformGrid Columns="2">
+                            <TextBlock Text="PENDIENTE DE REVISIÓN" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
+                            <TextBlock  Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioPendiente"/>
+                        </UniformGrid>
+                        <UniformGrid Columns="2">
+                            <TextBlock Text="SIN CLASIFICAR" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}" VerticalAlignment="Center" />
+                            <TextBlock  Text="0" FontSize="46" FontWeight="SemiBold"  Foreground="#FFFFFF" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Center" x:Name="EspacioSinClasificar"/>
+                        </UniformGrid>
+                        <TextBlock Text="Estos valores son resultado del último análisis" FontSize="22" Foreground="{StaticResource PlataTenue}" Margin="2"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="{StaticResource Tarjeta}"  BorderBrush="{StaticResource TarjetaBorde}" BorderThickness="1" Effect="{StaticResource SombraTarjeta}" Margin="14" Padding="18">
+                    <StackPanel>
+                        <TextBlock Text="Incidentes detectados" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Plata}"/>
+
+                        <Separator/>
+                        <ListView x:Name="ListaIssues"
                                       MaxHeight="730"
                                       ScrollViewer.VerticalScrollBarVisibility="Auto"
                                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -283,40 +275,38 @@
                                       VirtualizingPanel.VirtualizationMode="Recycling"
                                       BorderThickness="0"
                                       Background="Transparent">
-                                    <ListView.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <VirtualizingStackPanel/>
-                                        </ItemsPanelTemplate>
-                                    </ListView.ItemsPanel>
-                                    <ListView.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Margin="0,12,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <StackPanel>
-                                                    <TextBlock Text="{Binding FileName}" FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
-                                                    <TextBlock Text="{Binding FilePath}"  FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                                    <TextBlock Text="{Binding ReadableFileSize}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
-                                                </StackPanel>
-                                                <Border Grid.Column="1" Style="{StaticResource EtiquetaCat}" Margin="12,0,0,0" Padding="5">
-                                                    <TextBlock Style="{StaticResource EtiquetaCatTexto}" Text="{Binding ReadableCategory}"/>
-                                                </Border>
-                                                <Border Grid.Column="2" Style="{StaticResource EtiquetaStatus}" Margin="12,0,0,0" Padding="5">
-                                                    <TextBlock Style="{StaticResource EtiquetaStatTexto}" Text="{Binding ReadableStatus}"/>
-                                                </Border>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ListView.ItemTemplate>
-                                </ListView>
-                                <TextBlock  FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource PlataTenue}" Margin="0,12,0,0"/>
-                            </StackPanel>
-                        </Border>
+                            <ListView.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel/>
+                                </ItemsPanelTemplate>
+                            </ListView.ItemsPanel>
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,12,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FileName}" FontSize="14" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding FilePath}"  FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                            <TextBlock Text="{Binding ReadableFileSize}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource PlataTenue}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Style="{StaticResource EtiquetaCat}" Margin="12,0,0,0" Padding="5">
+                                            <TextBlock Style="{StaticResource EtiquetaCatTexto}" Text="{Binding ReadableCategory}"/>
+                                        </Border>
+                                        <Border Grid.Column="2" Style="{StaticResource EtiquetaStatus}" Margin="12,0,0,0" Padding="5">
+                                            <TextBlock Style="{StaticResource EtiquetaStatTexto}" Text="{Binding ReadableStatus}"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock  FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource PlataTenue}" Margin="0,12,0,0"/>
                     </StackPanel>
-                </TabItem>
-            </TabControl>
-        </StackPanel>
-    </ScrollViewer>
+                </Border>
+            </StackPanel>
+        </TabItem>
+    </TabControl>
 </Window>

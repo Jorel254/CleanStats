@@ -4,6 +4,7 @@ using CleanStats.Core.Model;
 using CleanStats.Core.Progress;
 using CleanStats.Infrastructure;
 using Xunit;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CleanStats.Infrastructure.Tests;
 
@@ -53,11 +54,10 @@ public class ScanCoordinatorTests
             _files = files ?? throw new ArgumentNullException(nameof(files));
         }
 
-        public Task<ScanResult> ScanAsync(
-            ScanOptions options,
-            IProgress<ScanProgress>? progress,
-            CancellationToken cancellationToken)
+        public Task<ScanResult> ScanAsync(ScanOptions options, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
         {
+            List<ClassificationResult> classifications = [];
+
             foreach (FileEntry file in _files)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -71,12 +71,20 @@ public class ScanCoordinatorTests
                     ClassificationStatus.Classified
                 );
 
+                classifications.Add(classification);
+
                 progress?.Report(
                     new FileProcessedProgress(file, classification)
                 );
             }
 
-            return Task.FromResult(_result);
+            return Task.FromResult(
+            new ScanResult(
+                    _result.FileEntries.ToArray(),
+                    _result.Issues.ToArray(),
+                    classifications.ToArray(),
+                    _result.Status
+                    ));
         }
     }
 
@@ -125,7 +133,7 @@ public class ScanCoordinatorTests
             ScanStatus.Completed);
 
         var scanner = new FakeFileScanner(result, file1, file2);
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
 
         var options = new ScanOptions(rootPath, [], false);
 
@@ -160,7 +168,7 @@ public class ScanCoordinatorTests
 
         var result = new ScanResult([], [], [], ScanStatus.Completed);
         var scanner = new FakeFileScanner(result);
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
         var options = new ScanOptions(rootPath, [], false);
 
         // Act & Assert
@@ -177,7 +185,7 @@ public class ScanCoordinatorTests
         string rootPath = Path.GetTempPath();
 
         var scanner = new BlockingFileScanner();
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
         var options = new ScanOptions(rootPath, [], false);
 
         // Act
@@ -203,7 +211,7 @@ public class ScanCoordinatorTests
         string rootPath = Path.GetTempPath();
         var result = new ScanResult([], [], [], ScanStatus.Completed);
         var scanner = new FakeFileScanner(result);
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
         var options = new ScanOptions(rootPath, [], false);
 
         // Act
@@ -227,7 +235,7 @@ public class ScanCoordinatorTests
         // Arrange
         string rootPath = Path.GetTempPath();
         var scanner = new BlockingFileScanner();
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
         var options = new ScanOptions(rootPath, [], false);
 
         // Act: iniciar el primer escaneo
@@ -256,7 +264,7 @@ public class ScanCoordinatorTests
         var options = new ScanOptions(rootPath, [], false);
 
         var firstScanner = new BlockingFileScanner();
-        var firstCoordinator = new ScanCoordinator(firstScanner);
+        var firstCoordinator = new ScanCoordinator(firstScanner, NullLogger<ScanCoordinator>.Instance);
 
         var firstScan = firstCoordinator.StartScanAsync(
             options, CancellationToken.None);
@@ -272,7 +280,7 @@ public class ScanCoordinatorTests
 
         // Iniciar un segundo escaneo con su propio coordinador
         var secondScanner = new BlockingFileScanner();
-        var secondCoordinator = new ScanCoordinator(secondScanner);
+        var secondCoordinator = new ScanCoordinator(secondScanner, NullLogger<ScanCoordinator>.Instance);
 
         var secondScan = secondCoordinator.StartScanAsync(
             options, CancellationToken.None);
@@ -305,7 +313,7 @@ public class ScanCoordinatorTests
         var options = new ScanOptions(rootPath, [], false);
 
         var scanner = new MultiRunBlockingFileScanner();
-        var coordinator = new ScanCoordinator(scanner);
+        var coordinator = new ScanCoordinator(scanner, NullLogger<ScanCoordinator>.Instance);
 
         // Primer escaneo
         Task<ScanSummary> firstTask = coordinator.StartScanAsync(

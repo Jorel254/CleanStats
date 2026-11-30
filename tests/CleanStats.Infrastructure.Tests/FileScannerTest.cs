@@ -11,13 +11,14 @@ using System.Threading.Tasks;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using Xunit;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CleanStats.Infrastructure.Tests;
 
 public sealed class FileScannerTest
 {
     private readonly FileScanner _scanner =
-        new(new FakeFileClassifier());
+        new(new FakeFileClassifier(), NullLogger<FileScanner>.Instance);
 
     [Fact]
     public async Task EmptyDirectory_ReturnsCompletedWithNoFilesAndNoIncidents()
@@ -734,7 +735,7 @@ public sealed class FileScannerTest
             string filePath = Path.Combine(root, "test.txt");
             File.WriteAllText(filePath, "content");
 
-            var scanner = new FileScanner(new ThrowingFileClassifier());
+            var scanner = new FileScanner(new ThrowingFileClassifier(), NullLogger<FileScanner>.Instance);    
 
             var result = await scanner.ScanAsync(
                 new ScanOptions(root, [], true),
@@ -762,7 +763,7 @@ public sealed class FileScannerTest
             string filePath = Path.Combine(root, "test.txt");
             File.WriteAllText(filePath, "content");
 
-            var scanner = new FileScanner(new ThrowingFileClassifier());
+            var scanner = new FileScanner(new ThrowingFileClassifier(), NullLogger<FileScanner>.Instance);
 
             var progressEvents = new List<ScanProgress>();
 

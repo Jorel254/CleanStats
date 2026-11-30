@@ -5,9 +5,11 @@ using LiveChartsCore.SkiaSharpView.Painting;
 using Microsoft.Win32;
 using SkiaSharp;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Threading;
 namespace CleanStats.App;
@@ -20,6 +22,7 @@ public partial class MainWindow : System.Windows.Window
     public ChartsGraph chartsGraph { get; } = new();
     public ChartsGraph rowGraph { get; } = new();
     public ChartsGraph storageGraph { get; } = new();
+    public ICollectionView filterCollection {  get; set; }
     private long _lastProgressUiUpdate;
 
     public MainWindow(IScanCoordinator scanCoordinator)
@@ -87,7 +90,9 @@ public partial class MainWindow : System.Windows.Window
                     rows.Add(fileScanRow);
                 }
             }
-            ListaArchivos.ItemsSource = rows;
+            filterCollection = CollectionViewSource.GetDefaultView(rows);
+            ListaArchivos.ItemsSource = filterCollection;
+            TxtConteo.Text = rows.Count.ToString() + " archivos";
             TxtEstado.Text = summary.Status.ToString();
             LoadSummary(summary);
             LoadFileRows(rows);
@@ -151,7 +156,8 @@ public partial class MainWindow : System.Windows.Window
             fileEntry.Size,
             ConvertSizeToReadableFormat(fileEntry.Size),
             ConvertStatusToReadableFormat(classificationResult.Status),
-            ConvertCategoryToReadableFormat(classificationResult.Category)
+            ConvertCategoryToReadableFormat(classificationResult.Category),
+            fileEntry.FileExtension
         );
     }
     private string ConvertSizeToReadableFormat(long sizeInBytes)
@@ -269,5 +275,9 @@ public partial class MainWindow : System.Windows.Window
             .Where(kvp => kvp.Value.Status == ClassificationStatus.Unclassified)
             .Sum(kvp => dictionaryFileEntries[kvp.Key].Size));
 
+    }
+
+    public void SearchFiles(string param)
+    {
     }
 }

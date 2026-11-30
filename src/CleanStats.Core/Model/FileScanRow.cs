@@ -8,6 +8,7 @@ public class FileScanRow
     public ClassificationCategory Category { get; }
     public ClassificationStatus Status { get; }
     public long FileSize { get; }
+    public string FileExtension { get; }
     public string ReadableFileSize { get; }
     public string ReadableStatus { get; }
     public string ReadableCategory { get; }
@@ -20,7 +21,8 @@ public class FileScanRow
         long fileSize,
         string readableFileSize,
         string readableStatus,
-        string readableCategory)
+        string readableCategory,
+        string fileExtension)
     {
         if (string.IsNullOrWhiteSpace(fileName))
             throw new ArgumentException("El nombre del archivo es obligatorio.", nameof(fileName));
@@ -48,5 +50,6 @@ public class FileScanRow
         ReadableFileSize = readableFileSize;
         ReadableStatus = readableStatus;
         ReadableCategory = readableCategory;
+        FileExtension = fileExtension;
     }
 }

@@ -3,28 +3,42 @@ using CleanStats.Core.Contracts;
 using CleanStats.Core.Model;
 using CleanStats.Core.Progress;
 using System.IO;
+using Microsoft.Extensions.Logging;
 namespace CleanStats.Infrastructure
 {
     public class FileScanner : IFileScanner
     {
         private readonly IFileClassifier _fileClassifier;
-        public FileScanner(IFileClassifier classifier)
+        private readonly ILogger<FileScanner> _logger;
+        public FileScanner(IFileClassifier classifier, ILogger<FileScanner> logger)
         {
             _fileClassifier = classifier ?? throw new ArgumentNullException(nameof(classifier));
+            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
         public Task<ScanResult> ScanAsync(ScanOptions options, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
         {
+            _logger.LogInformation("Iniciando escaneo de archivos en: {RootPath}", options.RootPath);
             if (options == null)
             {
+                _logger.LogError("Se proporcionaron opciones de escaneo nulas.");
                 throw new ArgumentNullException(nameof(options));
             }
             if (cancellationToken.IsCancellationRequested)
             {
                 ScanResult result = new ScanResult([], [], [], ScanStatus.Cancelled);
+                _logger.LogInformation("Escaneo cancelado antes de iniciar. Estado: {ScanStatus}", result.Status);
                 return Task.FromResult(result);
             }
+            return Task.Run(() =>
+            {
+                ScanResult result = ScanCore(options, progress, cancellationToken);
 
-            return Task.Run(() => ScanCore(options, progress, cancellationToken));
+                _logger.LogInformation(
+                    "Escaneo finalizado. Estado: {ScanStatus}",
+                    result.Status);
+
+                return result;
+            });
         }
         private ScanResult ScanCore(ScanOptions options, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
         {
@@ -64,6 +78,7 @@ namespace CleanStats.Infrastructure
                                     ex.ToString());
                                 issues.Add(issue);
                                 progress?.Report(new DirectoryFailedProgress(issue));
+                                _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
                                 continue;
 
                             }
@@ -77,6 +92,7 @@ namespace CleanStats.Infrastructure
                                     ex.ToString());
                                 issues.Add(issue);
                                 progress?.Report(new DirectoryFailedProgress(issue));
+                                _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
                                 continue;
                             }
                         }
@@ -97,6 +113,7 @@ namespace CleanStats.Infrastructure
                         ex.ToString());
                     issues.Add(issue);
                     progress?.Report(new DirectoryFailedProgress(issue));
+                    _logger.LogWarning("No se pudieron enumerar los subdirectorios de: {Directory}. Error: {Error}", nextDirectory, ex.ToString());
                 }
                 catch (IOException ex)
                 {
@@ -108,6 +125,7 @@ namespace CleanStats.Infrastructure
                         ex.ToString());
                     issues.Add(issue);
                     progress?.Report(new DirectoryFailedProgress(issue));
+                    _logger.LogWarning("No se pudieron enumerar los subdirectorios de: {Directory}. Error: {Error}", nextDirectory, ex.ToString());
                 }
                 try
                 {
@@ -150,6 +168,7 @@ namespace CleanStats.Infrastructure
                                 ex.ToString());
                             issues.Add(issue);
                             progress?.Report(new FileFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron obtener los datos del archivo: {FilePath}. Error: {Error}", filePath, ex.ToString());
                             continue;
                         }
                         catch (IOException ex)
@@ -162,6 +181,7 @@ namespace CleanStats.Infrastructure
                                 ex.ToString());
                             issues.Add(issue);
                             progress?.Report(new FileFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron obtener los datos del archivo: {FilePath}. Error: {Error}", filePath, ex.ToString());
                             continue;
                         }
 
@@ -184,6 +204,7 @@ namespace CleanStats.Infrastructure
                                 ex.ToString());
                             issues.Add(issue);
                             progress?.Report(new FileFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron clasificar los datos del archivo: {FilePath}. Error: {Error}", filePath, ex.ToString());
                             continue;
                         }
                         catch (IOException ex)
@@ -196,6 +217,7 @@ namespace CleanStats.Infrastructure
                                 ex.ToString());
                             issues.Add(issue);
                             progress?.Report(new FileFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron clasificar los datos del archivo: {FilePath}. Error: {Error}", filePath, ex.ToString());
                             continue;
                         }
                         catch (InvalidOperationException ex)
@@ -208,6 +230,7 @@ namespace CleanStats.Infrastructure
                             ex.ToString());
                             issues.Add(issue);
                             progress?.Report(new FileFailedProgress(issue));
+                            _logger.LogWarning("Error durante la clasificación del archivo: {FilePath}. Error: {Error}", filePath, ex.ToString());
                             continue;
                         }
                     }
@@ -222,6 +245,7 @@ namespace CleanStats.Infrastructure
                         ex.ToString());
                     issues.Add(issue);
                     progress?.Report(new DirectoryFailedProgress(issue));
+                    _logger.LogWarning("No se pudieron enumerar los archivos de: {Directory}. Error: {Error}", nextDirectory, ex.ToString());
                 }
                 catch (IOException ex)
                 {
@@ -233,8 +257,10 @@ namespace CleanStats.Infrastructure
                         ex.ToString());
                     issues.Add(issue);
                     progress?.Report(new DirectoryFailedProgress(issue));
+                    _logger.LogWarning("No se pudieron enumerar los archivos de: {Directory}. Error: {Error}", nextDirectory, ex.ToString());
                 }
             }
+            _logger.LogInformation("Escaneo completado. Archivos encontrados: {FileCount}, Problemas encontrados: {IssueCount}", fileEntries.Count, issues.Count);
             return new ScanResult(fileEntries.ToArray(), issues.ToArray(), classificationResults.ToArray(), ScanStatus.Completed);
         }
         private bool IsExcludedPath(string path, string[] excludePaths)
