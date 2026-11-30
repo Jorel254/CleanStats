@@ -211,22 +211,22 @@ public partial class MainWindow : System.Windows.Window
     {
         return category switch
         {
-            "Temporary" => new(SKColors.DeepSkyBlue),
-            "Cache" => new(SKColors.YellowGreen),
-            "Log" => new(SKColors.Orange),
-            "Dump" => new(SKColors.MediumPurple),
-            "Other" => new(SKColors.SteelBlue),
-            _ => new(SKColors.Gray)
+            "Temporary" => new(SKColor.Parse("#60CDFF")),
+            "Cache" => new(SKColor.Parse("#6CCB5F")),
+            "Log" => new(SKColor.Parse("#FCE100")),
+            "Dump" => new(SKColor.Parse("#B4A0FF")),
+            "Other" => new(SKColor.Parse("#9A9A9A")),
+            _ => new(SKColor.Parse("#9A9A9A"))
         };
     }
     private static SolidColorPaint GetFileColor(string category)
     {
         return category switch
         {
-            "Encontrados" => new(SKColors.DeepSkyBlue),
-            "Procesados" => new(SKColors.YellowGreen),
-            "Errores" => new(SKColors.Orange),
-            _ => new(SKColors.Gray)
+            "Encontrados" => new(SKColor.Parse("#60CDFF")),
+            "Procesados" => new(SKColor.Parse("#6CCB5F")),
+            "Errores" => new(SKColor.Parse("#FF99A4")),
+            _ => new(SKColor.Parse("#9A9A9A"))
         };
     }
     public void LoadSummary(ScanSummary summary)
