@@ -1,3 +1,4 @@
+using CleanStats.Core;
 using CleanStats.Core.Contracts;
 using CleanStats.Core.Model;
 using CleanStats.Core.Progress;
@@ -76,7 +77,7 @@ public partial class MainWindow : System.Windows.Window
                 var dictionaryClassificationResults =
                     result.Classifications.ToDictionary(cr => cr.FileEntryId);
 
-                foreach (var fileEntry in result.FileEntries)
+                foreach (var fileEntry in ScanPresentationLimits.SelectForDisplay(result.FileEntries))
                 {
                     if (!dictionaryClassificationResults.TryGetValue(
                             fileEntry.Id, out var classificationResult))
@@ -89,15 +90,23 @@ public partial class MainWindow : System.Windows.Window
 
                     rows.Add(fileScanRow);
                 }
+
+                filterCollection = CollectionViewSource.GetDefaultView(rows);
+                ListaArchivos.ItemsSource = filterCollection;
+                TxtConteo.Text = rows.Count < result.FileEntries.Count
+                    ? $"{rows.Count} mostrados de {result.FileEntries.Count}"
+                    : $"{rows.Count} archivos";
+                LoadFileCategoryChart(result.Classifications);
+                LoadStorageByCategory(result);
+                LoadStorageSummary(result);
             }
-            filterCollection = CollectionViewSource.GetDefaultView(rows);
-            ListaArchivos.ItemsSource = filterCollection;
-            TxtConteo.Text = rows.Count.ToString() + " archivos";
+            else
+            {
+                TxtConteo.Text = "0 archivos";
+            }
+
             TxtEstado.Text = summary.Status.ToString();
             LoadSummary(summary);
-            LoadFileRows(rows);
-            LoadStorageByCategory(rows);
-            LoadStorageSummary(result);
             EspacioTotal.Text = ConvertSizeToReadableFormat(summary.TotalBytesScanned);
         }
         finally
@@ -231,11 +240,10 @@ public partial class MainWindow : System.Windows.Window
 
         chartsGraph.ColumnChart(valores);
     }
-    public void LoadFileRows(ObservableCollection<FileScanRow> fileScanRows)
+    public void LoadFileCategoryChart(IEnumerable<ClassificationResult> classifications)
     {
-
-        var filesByCategory = fileScanRows
-             .GroupBy(row => row.Category)
+        var filesByCategory = classifications
+             .GroupBy(c => c.Category)
              .Select(gp => new ItemData
              {
                  nombre = gp.Key.ToString(),
@@ -246,15 +254,18 @@ public partial class MainWindow : System.Windows.Window
 
         rowGraph.PieChart(filesByCategory, false);
     }
-    public void LoadStorageByCategory(
-    ObservableCollection<FileScanRow> fileScanRows)
+    public void LoadStorageByCategory(ScanResult result)
     {
-        var storageByCategory = fileScanRows
-            .GroupBy(row => row.Category)
+        var filesById = result.FileEntries.ToDictionary(fe => fe.Id);
+        var storageByCategory = result.Classifications
+            .GroupBy(c => c.Category)
             .Select(gp => new ItemData
             {
                 nombre = gp.Key.ToString(),
-                valor = gp.Sum(row => row.FileSize),
+                valor = gp.Sum(c =>
+                    filesById.TryGetValue(c.FileEntryId, out var file)
+                        ? file.Size
+                        : 0L),
                 color = GetCategoryColor(gp.Key.ToString())
             })
             .ToList();
