@@ -369,7 +369,7 @@ public class FileClassifierTests
 
         // Assert
         Assert.Equal(ClassificationCategory.Other, result.Category);
-        Assert.Equal(ClassificationStatus.Classified, result.Status);
+        Assert.Equal(ClassificationStatus.PendingReview, result.Status);
 
         Assert.Contains(
             ClassificationReason.NoMatchingRule,
