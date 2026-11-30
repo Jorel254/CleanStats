@@ -58,44 +58,49 @@ namespace CleanStats.Infrastructure
                 {
                     foreach (string subDirectory in Directory.EnumerateDirectories(nextDirectory))
                     {
-                        if (!options.IncludeHiddenFiles)
+                        try
                         {
-                            try
-                            {
-                                DirectoryInfo dirInfo = new DirectoryInfo(subDirectory);
-                                if (dirInfo.Attributes.HasFlag(FileAttributes.Hidden))
-                                {
-                                    continue;
-                                }
-                            }
-                            catch (UnauthorizedAccessException ex)
-                            {
-                                ScanIssue issue = new ScanIssue(
-                                    null,
-                                    subDirectory,
-                                    ScanIssueError.DirectoryError,
-                                    $"No se pudieron obtener los datos del directorio: {subDirectory}",
-                                    ex.ToString());
-                                issues.Add(issue);
-                                progress?.Report(new DirectoryFailedProgress(issue));
-                                _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
-                                continue;
+                            DirectoryInfo dirInfo = new DirectoryInfo(subDirectory);
 
-                            }
-                            catch (IOException ex)
+                            // docs/risks.md: no seguir puntos de reanálisis (junctions/symlinks) por defecto.
+                            if (dirInfo.Attributes.HasFlag(FileAttributes.ReparsePoint))
                             {
-                                ScanIssue issue = new ScanIssue(
-                                    null,
-                                    subDirectory,
-                                    ScanIssueError.DirectoryError,
-                                    $"No se pudieron obtener los datos del directorio: {subDirectory}",
-                                    ex.ToString());
-                                issues.Add(issue);
-                                progress?.Report(new DirectoryFailedProgress(issue));
-                                _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
+                                continue;
+                            }
+
+                            if (!options.IncludeHiddenFiles &&
+                                dirInfo.Attributes.HasFlag(FileAttributes.Hidden))
+                            {
                                 continue;
                             }
                         }
+                        catch (UnauthorizedAccessException ex)
+                        {
+                            ScanIssue issue = new ScanIssue(
+                                null,
+                                subDirectory,
+                                ScanIssueError.DirectoryError,
+                                $"No se pudieron obtener los datos del directorio: {subDirectory}",
+                                ex.ToString());
+                            issues.Add(issue);
+                            progress?.Report(new DirectoryFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
+                            continue;
+                        }
+                        catch (IOException ex)
+                        {
+                            ScanIssue issue = new ScanIssue(
+                                null,
+                                subDirectory,
+                                ScanIssueError.DirectoryError,
+                                $"No se pudieron obtener los datos del directorio: {subDirectory}",
+                                ex.ToString());
+                            issues.Add(issue);
+                            progress?.Report(new DirectoryFailedProgress(issue));
+                            _logger.LogWarning("No se pudieron obtener los datos del directorio: {Directory}. Error: {Error}", subDirectory, ex.ToString());
+                            continue;
+                        }
+
                         if (IsExcludedPath(subDirectory, options.ExcludedPaths))
                         {
                             continue;
