@@ -4,6 +4,7 @@ using CleanStats.Core.Model;
 using CleanStats.Core.Progress;
 using CleanStats.Infrastructure;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -210,6 +211,71 @@ public sealed class FileScannerTest
         Assert.Equal(
             result.FileEntries.Single().Id,
             result.Classifications.Single().FileEntryId);
+    }
+
+    [Fact]
+    public async Task ScanAsync_WhenSubdirectoryIsJunction_ShouldNotFollowIt()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        string root = CreateTempDirectory();
+        string? junctionDirectory = null;
+
+        try
+        {
+            string realDirectory = Path.Combine(root, "real");
+            junctionDirectory = Path.Combine(root, "link");
+            Directory.CreateDirectory(realDirectory);
+
+            string visibleFile = Path.Combine(root, "visible.txt");
+            string realFile = Path.Combine(realDirectory, "via-junction.txt");
+
+            File.WriteAllText(visibleFile, "visible");
+            File.WriteAllText(realFile, "junction-target");
+
+            CreateDirectoryJunction(junctionDirectory, realDirectory);
+
+            Assert.True(
+                new DirectoryInfo(junctionDirectory).Attributes.HasFlag(FileAttributes.ReparsePoint));
+
+            ScanOptions options = new(root, [], true);
+
+            ScanResult result = await _scanner.ScanAsync(
+                options,
+                null,
+                CancellationToken.None);
+
+            Assert.Equal(ScanStatus.Completed, result.Status);
+
+            Assert.Contains(
+                result.FileEntries,
+                file => file.FilePath == visibleFile);
+
+            // El directorio real sigue siendo alcanzable por su ruta propia.
+            Assert.Contains(
+                result.FileEntries,
+                file => file.FilePath == realFile);
+
+            // No se debe enumerar el mismo archivo otra vez vía la unión.
+            Assert.DoesNotContain(
+                result.FileEntries,
+                file => file.FilePath.StartsWith(
+                    junctionDirectory + Path.DirectorySeparatorChar,
+                    StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            if (junctionDirectory is not null && Directory.Exists(junctionDirectory))
+            {
+                // Borrar solo el enlace; no seguir la unión.
+                Directory.Delete(junctionDirectory);
+            }
+
+            DeleteTempDirectory(root);
+        }
     }
 
     [Fact]
@@ -686,6 +752,31 @@ public sealed class FileScannerTest
         {
             throw new InvalidOperationException(
                 "Error simulado durante la clasificación.");
+        }
+    }
+
+    private static void CreateDirectoryJunction(string junctionPath, string targetPath)
+    {
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = "cmd.exe",
+            Arguments = $"/c mklink /J \"{junctionPath}\" \"{targetPath}\"",
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
+
+        using Process process = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("No se pudo iniciar mklink.");
+
+        process.WaitForExit();
+
+        if (process.ExitCode != 0)
+        {
+            string error = process.StandardError.ReadToEnd();
+            throw new InvalidOperationException(
+                $"No se pudo crear la unión NTFS ({process.ExitCode}): {error}");
         }
     }
 
