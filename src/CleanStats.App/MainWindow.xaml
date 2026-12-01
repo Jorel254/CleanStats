@@ -129,9 +129,45 @@
                         <StackPanel>
                             <TextBlock Text="Por categoría" Style="{StaticResource SeccionTitulo}"
                                        HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <lvc:PieChart Series="{Binding rowGraph.Series}"
-                                          Background="Transparent"
-                                          Height="240"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.1*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <lvc:PieChart Series="{Binding rowGraph.Series}"
+                                              LegendPosition="Hidden"
+                                              InitialRotation="-90"
+                                              Background="Transparent"
+                                              Height="220"/>
+                                <ItemsControl Grid.Column="1"
+                                              ItemsSource="{Binding rowGraph.LegendEntries}"
+                                              VerticalAlignment="Center"
+                                              Margin="8,0,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Ellipse Width="10" Height="10" Fill="{Binding Swatch}"
+                                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                           FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Plata}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail}"
+                                                           FontSize="12" Margin="0,2,0,0"
+                                                           Foreground="{StaticResource PlataTenue}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
                         </StackPanel>
                     </Border>
 
@@ -139,9 +175,45 @@
                         <StackPanel>
                             <TextBlock Text="Espacio por categoría" Style="{StaticResource SeccionTitulo}"
                                        HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <lvc:PieChart Series="{Binding storageGraph.Series}"
-                                          Background="Transparent"
-                                          Height="240"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.1*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <lvc:PieChart Series="{Binding storageGraph.Series}"
+                                              LegendPosition="Hidden"
+                                              InitialRotation="-90"
+                                              Background="Transparent"
+                                              Height="220"/>
+                                <ItemsControl Grid.Column="1"
+                                              ItemsSource="{Binding storageGraph.LegendEntries}"
+                                              VerticalAlignment="Center"
+                                              Margin="8,0,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,5">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+                                                <Ellipse Width="10" Height="10" Fill="{Binding Swatch}"
+                                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                           FontSize="13" FontWeight="SemiBold"
+                                                           Foreground="{StaticResource Plata}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail}"
+                                                           FontSize="12" Margin="0,2,0,0"
+                                                           Foreground="{StaticResource PlataTenue}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
                         </StackPanel>
                     </Border>
                 </Grid>

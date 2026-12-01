@@ -579,13 +579,13 @@ public partial class MainWindow : System.Windows.Window
              .GroupBy(c => c.Category)
              .Select(gp => new ItemData
              {
-                 nombre = gp.Key.ToString(),
+                 nombre = ConvertCategoryToReadableFormat(gp.Key),
                  valor = gp.Count(),
                  color = GetCategoryColor(gp.Key.ToString())
              })
              .ToList();
 
-        rowGraph.PieChart(filesByCategory, false);
+        rowGraph.CategoryBreakdownChart(filesByCategory, isStorage: false);
     }
     public void LoadStorageByCategory(ScanResult result)
     {
@@ -594,7 +594,7 @@ public partial class MainWindow : System.Windows.Window
             .GroupBy(c => c.Category)
             .Select(gp => new ItemData
             {
-                nombre = gp.Key.ToString(),
+                nombre = ConvertCategoryToReadableFormat(gp.Key),
                 valor = gp.Sum(c =>
                     filesById.TryGetValue(c.FileEntryId, out var file)
                         ? file.Size
@@ -603,7 +603,7 @@ public partial class MainWindow : System.Windows.Window
             })
             .ToList();
 
-        storageGraph.PieChart(storageByCategory, true);
+        storageGraph.CategoryBreakdownChart(storageByCategory, isStorage: true);
     }
     public void LoadStorageSummary(ScanResult result)
     {
