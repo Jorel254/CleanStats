@@ -14,16 +14,35 @@ public class CleanEligibilityTests
     [InlineData(ClassificationCategory.Temporary, ClassificationStatus.PendingReview, false)]
     [InlineData(ClassificationCategory.Cache, ClassificationStatus.Unclassified, false)]
     [InlineData(ClassificationCategory.Log, ClassificationStatus.PendingReview, false)]
-    public void IsCleanable_RespectsCategoryAndStatus(
+    public void IsPreferredJunk_OnlyClassifiedCleanupCategories(
         ClassificationCategory category,
         ClassificationStatus status,
         bool expected)
     {
-        Assert.Equal(expected, CleanEligibility.IsCleanable(category, status));
+        Assert.Equal(expected, CleanEligibility.IsPreferredJunk(category, status));
     }
 
     [Fact]
-    public void IsCleanable_FileScanRow_UsesCategoryAndStatus()
+    public void IsCleanable_AllowsManuallySelectedOtherRows()
+    {
+        var other = new FileScanRow(
+            "doc.pdf",
+            @"C:\docs\doc.pdf",
+            ClassificationCategory.Other,
+            ClassificationStatus.PendingReview,
+            2048,
+            "2KB",
+            "Pendiente de revisión",
+            "Otro",
+            ".pdf");
+
+        Assert.False(CleanEligibility.IsPreferredJunk(other));
+        Assert.True(CleanEligibility.IsCleanable(other));
+        Assert.True(other.CanClean);
+    }
+
+    [Fact]
+    public void IsPreferredJunk_FileScanRow_UsesCategoryAndStatus()
     {
         var row = new FileScanRow(
             "temp.tmp",
@@ -36,7 +55,8 @@ public class CleanEligibilityTests
             "Temporal",
             ".tmp");
 
-        Assert.True(CleanEligibility.IsCleanable(row));
+        Assert.True(CleanEligibility.IsPreferredJunk(row));
+        Assert.True(row.IsPreferredJunk);
         Assert.True(row.CanClean);
     }
 }

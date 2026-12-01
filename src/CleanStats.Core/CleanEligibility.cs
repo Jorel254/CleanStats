@@ -4,7 +4,10 @@ namespace CleanStats.Core;
 
 public static class CleanEligibility
 {
-    public static bool IsCleanable(ClassificationCategory category, ClassificationStatus status)
+    /// <summary>
+    /// Candidatos preferidos a basura: se auto-seleccionan tras el escaneo.
+    /// </summary>
+    public static bool IsPreferredJunk(ClassificationCategory category, ClassificationStatus status)
     {
         if (status != ClassificationStatus.Classified)
         {
@@ -17,9 +20,18 @@ public static class CleanEligibility
             or ClassificationCategory.Dump;
     }
 
+    public static bool IsPreferredJunk(FileScanRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return IsPreferredJunk(row.Category, row.Status);
+    }
+
+    /// <summary>
+    /// Cualquier archivo de la lista puede enviarse a la Papelera si el usuario lo marca.
+    /// </summary>
     public static bool IsCleanable(FileScanRow row)
     {
         ArgumentNullException.ThrowIfNull(row);
-        return IsCleanable(row.Category, row.Status);
+        return !string.IsNullOrWhiteSpace(row.FilePath);
     }
 }
