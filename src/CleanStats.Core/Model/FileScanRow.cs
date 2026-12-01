@@ -1,8 +1,12 @@
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 
 namespace CleanStats.Core.Model;
 
-public class FileScanRow
+public class FileScanRow : INotifyPropertyChanged
 {
+    private bool _isSelected;
+
     public string FileName { get; }
     public string FilePath { get; }
     public ClassificationCategory Category { get; }
@@ -12,6 +16,25 @@ public class FileScanRow
     public string ReadableFileSize { get; }
     public string ReadableStatus { get; }
     public string ReadableCategory { get; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value)
+            {
+                return;
+            }
+
+            _isSelected = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CanClean => CleanStats.Core.CleanEligibility.IsCleanable(Category, Status);
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     public FileScanRow(
         string fileName,
@@ -51,5 +74,10 @@ public class FileScanRow
         ReadableStatus = readableStatus;
         ReadableCategory = readableCategory;
         FileExtension = fileExtension;
+    }
+
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }

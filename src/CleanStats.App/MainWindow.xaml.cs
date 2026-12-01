@@ -18,6 +18,7 @@ namespace CleanStats.App;
 public partial class MainWindow : System.Windows.Window
 {
     private readonly IScanCoordinator _scanCoordinator;
+    private readonly IFileCleaner _fileCleaner;
     public ObservableCollection<FileScanRow> rows { get; set; }
 
     public ChartsGraph chartsGraph { get; } = new();
@@ -26,7 +27,7 @@ public partial class MainWindow : System.Windows.Window
     public ICollectionView filterCollection {  get; set; }
     private long _lastProgressUiUpdate;
 
-    public MainWindow(IScanCoordinator scanCoordinator)
+    public MainWindow(IScanCoordinator scanCoordinator, IFileCleaner fileCleaner)
     {
         InitializeComponent();
         DataContext = this;
@@ -35,6 +36,7 @@ public partial class MainWindow : System.Windows.Window
             throw new ArgumentNullException(nameof(scanCoordinator));
         }
         _scanCoordinator = scanCoordinator;
+        _fileCleaner = fileCleaner ?? throw new ArgumentNullException(nameof(fileCleaner));
         _scanCoordinator.ProgressChanged += EventProgress;
     }
     private bool IncludeHiddenFiles => ChkOcultos.IsChecked == true;
@@ -87,7 +89,7 @@ public partial class MainWindow : System.Windows.Window
 
                     var fileScanRow = ConvertToFileScanRow(
                         fileEntry, classificationResult);
-
+                    fileScanRow.PropertyChanged += FileScanRow_PropertyChanged;
                     rows.Add(fileScanRow);
                 }
 
@@ -99,10 +101,12 @@ public partial class MainWindow : System.Windows.Window
                 LoadFileCategoryChart(result.Classifications);
                 LoadStorageByCategory(result);
                 LoadStorageSummary(result);
+                UpdateCleanButtonState();
             }
             else
             {
                 TxtConteo.Text = "0 archivos";
+                UpdateCleanButtonState();
             }
 
             TxtEstado.Text = summary.Status.ToString();
@@ -144,6 +148,172 @@ public partial class MainWindow : System.Windows.Window
         catch (Exception ex)
         {
             MessageBox.Show($"Error al cancelar el escaneo: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ListaArchivos_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (rows is null)
+        {
+            return;
+        }
+
+        foreach (FileScanRow added in e.AddedItems.OfType<FileScanRow>())
+        {
+            added.IsSelected = true;
+        }
+
+        foreach (FileScanRow removed in e.RemovedItems.OfType<FileScanRow>())
+        {
+            removed.IsSelected = false;
+        }
+
+        UpdateCleanButtonState();
+    }
+
+    private void FileScanRow_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FileScanRow.IsSelected))
+        {
+            UpdateCleanButtonState();
+        }
+    }
+
+    private void UpdateCleanButtonState()
+    {
+        int cleanableSelected = rows?.Count(r => r.IsSelected && r.CanClean) ?? 0;
+        bool enabled = cleanableSelected > 0;
+        BtnLimpiar.IsEnabled = enabled;
+        BtnLimpiarArchivos.IsEnabled = enabled;
+        BtnLimpiar.Opacity = enabled ? 1.0 : 0.55;
+        BtnLimpiarArchivos.Opacity = enabled ? 1.0 : 0.55;
+    }
+
+    private async void BtnLimpiar_Click(object sender, RoutedEventArgs e)
+    {
+        if (rows is null || rows.Count == 0)
+        {
+            MessageBox.Show(
+                "No hay archivos en la lista. Ejecute un escaneo primero.",
+                "Limpiar selección",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var selected = rows.Where(r => r.IsSelected).ToList();
+        if (selected.Count == 0)
+        {
+            MessageBox.Show(
+                "Seleccione uno o más archivos en la pestaña Archivos.",
+                "Limpiar selección",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var cleanable = selected.Where(r => r.CanClean).ToList();
+        var rejected = selected.Count - cleanable.Count;
+
+        if (cleanable.Count == 0)
+        {
+            MessageBox.Show(
+                "Ningún archivo seleccionado es elegible para limpieza.\n\n" +
+                "Solo se pueden enviar a la Papelera archivos con estado Clasificado " +
+                "y categoría Temporal, Cache, Log o Dump.",
+                "Limpiar selección",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
+        string rejectNote = rejected > 0
+            ? $"\n\nSe omitirán {rejected} seleccionados no elegibles (Otro / pendiente de revisión / sin clasificar)."
+            : string.Empty;
+
+        var confirm = MessageBox.Show(
+            $"Se enviarán {cleanable.Count} archivo(s) a la Papelera de reciclaje." +
+            rejectNote +
+            "\n\nNo se borran de forma permanente. ¿Continuar?",
+            "Confirmar limpieza",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No);
+
+        if (confirm != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        BtnLimpiar.IsEnabled = false;
+        BtnLimpiarArchivos.IsEnabled = false;
+        BtnIniciar.IsEnabled = false;
+        TxtEstado.Text = "Enviando a la Papelera...";
+
+        try
+        {
+            var paths = cleanable.Select(r => r.FilePath).ToArray();
+            FileCleanResult result = await _fileCleaner.SoftDeleteAsync(paths, CancellationToken.None);
+
+            var removedPaths = new HashSet<string>(
+                result.Items
+                    .Where(i => i.Status == FileCleanItemStatus.SentToRecycleBin)
+                    .Select(i => i.FilePath),
+                StringComparer.OrdinalIgnoreCase);
+
+            foreach (var row in cleanable.Where(r => removedPaths.Contains(r.FilePath)).ToList())
+            {
+                row.PropertyChanged -= FileScanRow_PropertyChanged;
+                rows.Remove(row);
+            }
+
+            if (filterCollection is not null)
+            {
+                filterCollection.Refresh();
+            }
+
+            TxtConteo.Text = $"{rows.Count} archivos";
+
+            string failures = string.Join(
+                Environment.NewLine,
+                result.Items
+                    .Where(i => i.Status == FileCleanItemStatus.Failed)
+                    .Select(i => $"• {i.FilePath}: {i.ErrorMessage}"));
+
+            if (result.FailedCount > 0)
+            {
+                MessageBox.Show(
+                    $"Enviados a la Papelera: {result.SentToRecycleBinCount}\n" +
+                    $"Omitidos: {result.SkippedCount}\n" +
+                    $"Errores: {result.FailedCount}\n\n{failures}",
+                    "Limpieza parcial",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                TxtEstado.Text = $"Limpieza parcial: {result.SentToRecycleBinCount} OK, {result.FailedCount} error(es).";
+            }
+            else
+            {
+                MessageBox.Show(
+                    $"Se enviaron {result.SentToRecycleBinCount} archivo(s) a la Papelera de reciclaje.",
+                    "Limpieza completada",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                TxtEstado.Text = $"Limpieza completada: {result.SentToRecycleBinCount} a la Papelera.";
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                $"No se pudo completar la limpieza:\n{ex.Message}",
+                "Error al limpiar",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            TxtEstado.Text = "Error durante la limpieza.";
+        }
+        finally
+        {
+            BtnIniciar.IsEnabled = true;
+            UpdateCleanButtonState();
         }
     }
 

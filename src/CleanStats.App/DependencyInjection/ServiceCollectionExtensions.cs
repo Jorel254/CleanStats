@@ -17,6 +17,7 @@ namespace CleanStats.App.DependencyInjection
             services.AddSingleton<IFileClassifier, FileClassifier>();
             services.AddTransient<IFileScanner, FileScanner>();
             services.AddSingleton<IScanCoordinator, ScanCoordinator>();
+            services.AddTransient<IFileCleaner, RecycleBinFileCleaner>();
             services.AddTransient<MainWindow>();
             services.AddLogging(logging =>
             {

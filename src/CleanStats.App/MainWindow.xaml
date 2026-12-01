@@ -30,7 +30,8 @@
                         </Border>
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="CleanStats" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource TextoPrimario}"/>
-                            <TextBlock Text="Análisis de almacenamiento en solo lectura" FontSize="13"
+                            <TextBlock Text="Detecta candidatos a basura y permite limpiarlos con confirmación"
+                                       FontSize="13"
                                        Foreground="{StaticResource PlataTenue}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </StackPanel>
@@ -160,9 +161,10 @@
                             <TextBlock Text="Cancelar" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <!-- Hueco visual futuro: limpieza (sin wiring destructivo) -->
-                    <Button x:Name="BtnLimpiar" Style="{StaticResource BotonSutil}" IsEnabled="False"
-                            Content="Limpiar selección" Opacity="0.55"/>
+                    <Button x:Name="BtnLimpiar" Style="{StaticResource BotonContorno}"
+                            IsEnabled="False" Click="BtnLimpiar_Click"
+                            Content="Limpiar selección"
+                            ToolTip="Envía a la Papelera solo archivos clasificados como basura (Temporal, Caché, Log, Dump)"/>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,8">
@@ -183,6 +185,10 @@
                 </Grid.RowDefinitions>
 
                 <DockPanel Margin="0,0,0,4">
+                    <Button x:Name="BtnLimpiarArchivos" DockPanel.Dock="Right" Style="{StaticResource BotonContorno}"
+                            IsEnabled="False" Click="BtnLimpiar_Click" Margin="12,0,0,0"
+                            Content="Limpiar selección"
+                            ToolTip="Envía a la Papelera solo archivos clasificados como basura"/>
                     <Border DockPanel.Dock="Right" Style="{StaticResource InsigniaConteo}">
                         <TextBlock x:Name="TxtConteo" Text="0 archivos" Foreground="{StaticResource Acento}"
                                    FontWeight="SemiBold" FontSize="12"/>
@@ -205,13 +211,20 @@
                 <Border Grid.Row="2" Style="{StaticResource PanelSuave}" Padding="8">
                     <DataGrid x:Name="ListaArchivos"
                               Style="{StaticResource TablaModerna}"
+                              IsReadOnly="False"
+                              SelectionMode="Extended"
+                              SelectionUnit="FullRow"
                               EnableColumnVirtualization="True"
                               EnableRowVirtualization="True"
                               ScrollViewer.CanContentScroll="True"
                               VirtualizingPanel.IsVirtualizing="True"
-                              VirtualizingPanel.VirtualizationMode="Recycling">
+                              VirtualizingPanel.VirtualizationMode="Recycling"
+                              SelectionChanged="ListaArchivos_SelectionChanged">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="FileName" CanUserSort="True">
+                            <DataGridCheckBoxColumn Header="" Width="44"
+                                                    Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                                    IsReadOnly="False" CanUserSort="False"/>
+                            <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="FileName" CanUserSort="True" IsReadOnly="True">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
@@ -221,9 +234,9 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Tamaño" Width="*" Binding="{Binding ReadableFileSize}" SortMemberPath="ReadableFileSize" CanUserSort="True"/>
-                            <DataGridTextColumn Header="Categoría" Width="*" Binding="{Binding ReadableCategory}" SortMemberPath="ReadableCategory" CanUserSort="True"/>
-                            <DataGridTextColumn Header="Estado" Width="*" Binding="{Binding ReadableStatus}" SortMemberPath="ReadableStatus" CanUserSort="True"/>
+                            <DataGridTextColumn Header="Tamaño" Width="*" Binding="{Binding ReadableFileSize}" SortMemberPath="ReadableFileSize" CanUserSort="True" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Categoría" Width="*" Binding="{Binding ReadableCategory}" SortMemberPath="ReadableCategory" CanUserSort="True" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Estado" Width="*" Binding="{Binding ReadableStatus}" SortMemberPath="ReadableStatus" CanUserSort="True" IsReadOnly="True"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>
