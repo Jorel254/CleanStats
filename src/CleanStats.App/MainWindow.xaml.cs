@@ -166,6 +166,7 @@ public partial class MainWindow : System.Windows.Window
             return;
         }
 
+        // Extended sin modificadores reemplaza SelectedItems: sincronizar marcas con la selección del grid.
         _syncingSelection = true;
         try
         {
@@ -188,17 +189,26 @@ public partial class MainWindow : System.Windows.Window
         UpdateCleanupEstimate();
     }
 
-    private void FileCheckBox_Click(object sender, RoutedEventArgs e)
+    /// <summary>
+    /// Evita que el click del checkbox reemplace la selección del DataGrid (y desmarque el resto).
+    /// El checkbox es multi-select independiente; Ctrl/Shift siguen vía SelectionChanged.
+    /// </summary>
+    private void FileCheckBox_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (_syncingSelection || sender is not System.Windows.Controls.CheckBox { DataContext: FileScanRow row })
+        if (sender is not System.Windows.Controls.CheckBox { DataContext: FileScanRow row })
         {
             return;
         }
 
+        e.Handled = true;
+
+        bool newValue = !row.IsSelected;
+        row.IsSelected = newValue;
+
         _syncingSelection = true;
         try
         {
-            if (row.IsSelected)
+            if (newValue)
             {
                 if (!ListaArchivos.SelectedItems.Contains(row))
                 {

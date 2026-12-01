@@ -325,7 +325,8 @@
                                     <DataTemplate>
                                         <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                                   VerticalAlignment="Center" HorizontalAlignment="Center"
-                                                  Click="FileCheckBox_Click"/>
+                                                  Focusable="False"
+                                                  PreviewMouseLeftButtonDown="FileCheckBox_PreviewMouseLeftButtonDown"/>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
