@@ -595,7 +595,7 @@ public partial class MainWindow : System.Windows.Window
              })
              .ToList();
 
-        rowGraph.CategoryBreakdownChart(filesByCategory, isStorage: false);
+        rowGraph.CategoryHorizontalBars(filesByCategory, isStorage: false);
     }
     public void LoadStorageByCategory(ScanResult result)
     {
@@ -613,7 +613,7 @@ public partial class MainWindow : System.Windows.Window
             })
             .ToList();
 
-        storageGraph.CategoryBreakdownChart(storageByCategory, isStorage: true);
+        storageGraph.CategoryHorizontalBars(storageByCategory, isStorage: true);
     }
     public void LoadStorageSummary(ScanResult result)
     {
