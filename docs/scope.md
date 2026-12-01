@@ -7,7 +7,8 @@
 - Lenguaje/runtime: C# y .NET 10.
 - Interfaz: WPF.
 - Persistencia prevista: SQLite local para historial y configuración cuando se implemente esa etapa.
-- Primer alcance: análisis y clasificación de archivos; no borrar ni modificar archivos.
+- Primer alcance: análisis y clasificación de archivos.
+- Limpieza opcional: envío a la Papelera de reciclaje con selección y confirmación (sin borrado permanente automático).
 - Optimización NTFS/MFT y análisis incremental USN: pospuestos hasta validar el escáner básico.
 - Funcionamiento principal sin conexión y sin telemetría por defecto.
 
@@ -22,7 +23,7 @@
 
 ## Fuera del MVP
 
-- Eliminar archivos o moverlos a cuarentena.
+- Borrado permanente sin pasar por la Papelera.
 - Limpieza automática o programada.
 - Limpieza del Registro de Windows.
 - Controlador de filtro de sistema de archivos o monitorización de lecturas en tiempo real.
@@ -48,7 +49,8 @@ No clasificar como basura únicamente por extensión, tamaño, fecha de modifica
 
 ## Criterios de aceptación del alcance
 
-- El alcance inicial es exclusivamente de análisis/clasificación de solo lectura.
+- El escaneo no modifica el sistema de archivos.
 - Cada clasificación debe indicar regla y evidencia.
-- Las operaciones de borrado, cuarentena y restauración están fuera del MVP.
+- La limpieza requiere selección + confirmación y usa la Papelera de reciclaje.
+- Solo archivos Clasificados en categorías Temporal/Cache/Log/Dump son elegibles.
 - La optimización NTFS se pospone hasta que el escáner básico tenga pruebas y resultados comparables.

@@ -1,10 +1,10 @@
 # CleanStats
 
-Aplicación de escritorio WPF para Windows 11 destinada a analizar el uso del almacenamiento, identificar archivos y clasificarlos según criterios de limpieza.
+Aplicación de escritorio WPF para Windows 11 destinada a analizar el uso del almacenamiento, identificar archivos candidatos a basura y permitir limpiarlos con confirmación.
 
-El proyecto tiene como objetivo proporcionar información sobre archivos temporales, caché, registros, volcados y otros archivos que podrían requerir revisión.
+El proyecto clasifica archivos temporales, caché, registros, volcados y otros elementos que podrían requerir revisión.
 
-**Principio de seguridad:** CleanStats opera en modo de solo lectura. No elimina, modifica ni mueve archivos.
+**Principio de seguridad:** el escaneo no modifica archivos. La limpieza es **opcional**, requiere selección y confirmación explícitas, y envía los archivos a la **Papelera de reciclaje** (no borrado permanente).
 
 ## Requisitos de desarrollo
 
@@ -16,7 +16,7 @@ El proyecto tiene como objetivo proporcionar información sobre archivos tempora
 
 - `src/CleanStats.App`: interfaz WPF, composición de dependencias y visualización de resultados.
 - `src/CleanStats.Core`: modelos de dominio, contratos y lógica de clasificación.
-- `src/CleanStats.Infrastructure`: implementaciones para el acceso al sistema de archivos y ejecución del escaneo.
+- `src/CleanStats.Infrastructure`: implementaciones para el acceso al sistema de archivos, escaneo y limpieza a la Papelera.
 - `tests/CleanStats.Core.Tests`: pruebas automatizadas de dominio.
 - `tests/CleanStats.Infrastructure.Tests`: pruebas automatizadas de infraestructura.
 
@@ -38,6 +38,7 @@ El proyecto tiene como objetivo proporcionar información sobre archivos tempora
 - Cancelación del escaneo.
 - Resumen de resultados y estadísticas de almacenamiento.
 - Visualización gráfica de resultados.
+- Selección de archivos y limpieza confirmada hacia la Papelera (solo clasificados Temporary/Cache/Log/Dump).
 
 ## Arquitectura
 
@@ -63,19 +64,13 @@ dotnet test .\CleanStats.sln --configuration Debug
 
 El proyecto se encuentra en desarrollo.
 
-La funcionalidad de escaneo y clasificación está implementada y cuenta con pruebas automatizadas.
-
-La validación del comportamiento del escáner y las siguientes mejoras de arquitectura y experiencia de usuario continúan en desarrollo.
+La funcionalidad de escaneo, clasificación y limpieza a la Papelera está implementada y cuenta con pruebas automatizadas.
 
 ## Alcance y seguridad
 
-CleanStats es una herramienta de análisis, no de limpieza automática.
+CleanStats analiza y puede limpiar candidatos a basura **solo con confirmación del usuario**.
 
-Actualmente:
-
-- No elimina archivos.
-- No modifica el contenido de los archivos.
-- No mueve archivos.
-- No realiza operaciones destructivas sobre el sistema de archivos.
-
-Cualquier funcionalidad futura que implique modificaciones o eliminación de archivos deberá evaluarse y aprobarse como una etapa independiente.
+- El escaneo no elimina ni modifica archivos.
+- La limpieza envía a la Papelera de reciclaje (recuperable desde el Explorador de Windows).
+- No hay borrado permanente ni limpieza automática en esta etapa.
+- Solo son elegibles archivos con estado **Clasificado** y categoría Temporal, Cache, Log o Dump.
