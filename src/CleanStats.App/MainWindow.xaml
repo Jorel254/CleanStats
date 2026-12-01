@@ -203,9 +203,12 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="TxtBuscar" Style="{StaticResource CajaBusqueda}" Tag="Buscar archivo o ruta…"/>
-                    <ComboBox x:Name="CmbCategoria" Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource ComboFiltro}"/>
-                    <ComboBox x:Name="CmbEstado" Grid.Column="2" Margin="10,0,0,0" Style="{StaticResource ComboFiltro}"/>
+                    <TextBox x:Name="TxtBuscar" Style="{StaticResource CajaBusqueda}" Tag="Buscar archivo o ruta…"
+                             TextChanged="TxtBuscar_TextChanged"/>
+                    <ComboBox x:Name="CmbCategoria" Grid.Column="1" Margin="10,0,0,0" Style="{StaticResource ComboFiltro}"
+                              SelectionChanged="FilterControl_Changed"/>
+                    <ComboBox x:Name="CmbEstado" Grid.Column="2" Margin="10,0,0,0" Style="{StaticResource ComboFiltro}"
+                              SelectionChanged="FilterControl_Changed"/>
                 </Grid>
 
                 <Border Grid.Row="2" Style="{StaticResource PanelSuave}" Padding="8">

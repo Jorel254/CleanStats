@@ -38,6 +38,7 @@ public partial class MainWindow : System.Windows.Window
         _scanCoordinator = scanCoordinator;
         _fileCleaner = fileCleaner ?? throw new ArgumentNullException(nameof(fileCleaner));
         _scanCoordinator.ProgressChanged += EventProgress;
+        InitializeFileFilters();
     }
     private bool IncludeHiddenFiles => ChkOcultos.IsChecked == true;
 
@@ -94,10 +95,9 @@ public partial class MainWindow : System.Windows.Window
                 }
 
                 filterCollection = CollectionViewSource.GetDefaultView(rows);
+                filterCollection.Filter = FileRowFilter;
                 ListaArchivos.ItemsSource = filterCollection;
-                TxtConteo.Text = rows.Count < result.FileEntries.Count
-                    ? $"{rows.Count} mostrados de {result.FileEntries.Count}"
-                    : $"{rows.Count} archivos";
+                ApplyFileFilters();
                 LoadFileCategoryChart(result.Classifications);
                 LoadStorageByCategory(result);
                 LoadStorageSummary(result);
@@ -267,12 +267,7 @@ public partial class MainWindow : System.Windows.Window
                 rows.Remove(row);
             }
 
-            if (filterCollection is not null)
-            {
-                filterCollection.Refresh();
-            }
-
-            TxtConteo.Text = $"{rows.Count} archivos";
+            ApplyFileFilters();
 
             string failures = string.Join(
                 Environment.NewLine,
@@ -458,7 +453,76 @@ public partial class MainWindow : System.Windows.Window
 
     }
 
+    private void InitializeFileFilters()
+    {
+        CmbCategoria.Items.Clear();
+        CmbCategoria.Items.Add(FileScanRowFilter.AllCategoriesLabel);
+        CmbCategoria.Items.Add("Temporal");
+        CmbCategoria.Items.Add("Cache");
+        CmbCategoria.Items.Add("Log");
+        CmbCategoria.Items.Add("Dump");
+        CmbCategoria.Items.Add("Otro");
+        CmbCategoria.SelectedIndex = 0;
+
+        CmbEstado.Items.Clear();
+        CmbEstado.Items.Add(FileScanRowFilter.AllStatusesLabel);
+        CmbEstado.Items.Add("Clasificado");
+        CmbEstado.Items.Add("Pendiente de revisión");
+        CmbEstado.Items.Add("Sin clasificar");
+        CmbEstado.SelectedIndex = 0;
+    }
+
+    private void TxtBuscar_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+    {
+        ApplyFileFilters();
+    }
+
+    private void FilterControl_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        ApplyFileFilters();
+    }
+
+    private void ApplyFileFilters()
+    {
+        if (filterCollection is null)
+        {
+            return;
+        }
+
+        filterCollection.Refresh();
+        UpdateVisibleCount();
+        UpdateCleanButtonState();
+    }
+
+    private bool FileRowFilter(object obj)
+    {
+        if (obj is not FileScanRow row)
+        {
+            return false;
+        }
+
+        string? category = CmbCategoria.SelectedItem as string;
+        string? status = CmbEstado.SelectedItem as string;
+        return FileScanRowFilter.Matches(row, TxtBuscar.Text, category, status);
+    }
+
+    private void UpdateVisibleCount()
+    {
+        if (rows is null)
+        {
+            TxtConteo.Text = "0 archivos";
+            return;
+        }
+
+        int visible = filterCollection?.Cast<object>().Count() ?? rows.Count;
+        TxtConteo.Text = visible == rows.Count
+            ? $"{rows.Count} archivos"
+            : $"{visible} mostrados de {rows.Count}";
+    }
+
     public void SearchFiles(string param)
     {
+        TxtBuscar.Text = param ?? string.Empty;
+        ApplyFileFilters();
     }
 }
