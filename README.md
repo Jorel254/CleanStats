@@ -38,7 +38,8 @@ El proyecto clasifica archivos temporales, caché, registros, volcados y otros e
 - Cancelación del escaneo.
 - Resumen de resultados y estadísticas de almacenamiento.
 - Visualización gráfica de resultados.
-- Selección de archivos y limpieza confirmada hacia la Papelera (solo clasificados Temporary/Cache/Log/Dump).
+- Selección múltiple y limpieza confirmada hacia la Papelera (auto-marca Temporary/Cache/Log/Dump clasificados; el usuario puede marcar cualquier fila).
+- Indicadores de espacio libre en disco y estimación tras la limpieza según la selección.
 
 ## Arquitectura
 
@@ -73,4 +74,4 @@ CleanStats analiza y puede limpiar candidatos a basura **solo con confirmación 
 - El escaneo no elimina ni modifica archivos.
 - La limpieza envía a la Papelera de reciclaje (recuperable desde el Explorador de Windows).
 - No hay borrado permanente ni limpieza automática en esta etapa.
-- Solo son elegibles archivos con estado **Clasificado** y categoría Temporal, Cache, Log o Dump.
+- Tras el escaneo se auto-seleccionan Temporal/Cache/Log/Dump clasificados; el resto se puede marcar a mano y limpiar con confirmación.

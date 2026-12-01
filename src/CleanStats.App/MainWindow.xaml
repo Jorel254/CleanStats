@@ -129,9 +129,44 @@
                         <StackPanel>
                             <TextBlock Text="Por categoría" Style="{StaticResource SeccionTitulo}"
                                        HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <lvc:PieChart Series="{Binding rowGraph.Series}"
-                                          Background="Transparent"
-                                          Height="240"/>
+                            <ItemsControl ItemsSource="{Binding rowGraph.BarItems}" MinHeight="200">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,7">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="78"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto" MinWidth="96"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Plata}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,10,0"/>
+                                            <Grid Grid.Column="1" VerticalAlignment="Center" Height="16">
+                                                <Border Style="{StaticResource BarraCategoriaPill}"
+                                                        Background="#1AFFFFFF"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="{Binding Share, Converter={StaticResource ShareToGridLength}}"/>
+                                                        <ColumnDefinition Width="{Binding Share, Converter={StaticResource ShareToGridLength}, ConverterParameter=remainder}"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Style="{StaticResource BarraCategoriaPill}"
+                                                            Background="{Binding Fill}"
+                                                            ToolTip="{Binding Detail}"/>
+                                                </Grid>
+                                            </Grid>
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource PlataTenue}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="10,0,0,0"
+                                                       TextAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
 
@@ -139,9 +174,44 @@
                         <StackPanel>
                             <TextBlock Text="Espacio por categoría" Style="{StaticResource SeccionTitulo}"
                                        HorizontalAlignment="Center" Margin="0,0,0,12"/>
-                            <lvc:PieChart Series="{Binding storageGraph.Series}"
-                                          Background="Transparent"
-                                          Height="240"/>
+                            <ItemsControl ItemsSource="{Binding storageGraph.BarItems}" MinHeight="200">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,7">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="78"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto" MinWidth="110"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}"
+                                                       FontSize="12" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource Plata}"
+                                                       VerticalAlignment="Center"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       Margin="0,0,10,0"/>
+                                            <Grid Grid.Column="1" VerticalAlignment="Center" Height="16">
+                                                <Border Style="{StaticResource BarraCategoriaPill}"
+                                                        Background="#1AFFFFFF"/>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="{Binding Share, Converter={StaticResource ShareToGridLength}}"/>
+                                                        <ColumnDefinition Width="{Binding Share, Converter={StaticResource ShareToGridLength}, ConverterParameter=remainder}"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Style="{StaticResource BarraCategoriaPill}"
+                                                            Background="{Binding Fill}"
+                                                            ToolTip="{Binding Detail}"/>
+                                                </Grid>
+                                            </Grid>
+                                            <TextBlock Grid.Column="2" Text="{Binding Detail}"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource PlataTenue}"
+                                                       VerticalAlignment="Center"
+                                                       Margin="10,0,0,0"
+                                                       TextAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -164,8 +234,28 @@
                     <Button x:Name="BtnLimpiar" Style="{StaticResource BotonContorno}"
                             IsEnabled="False" Click="BtnLimpiar_Click"
                             Content="Limpiar selección"
-                            ToolTip="Envía a la Papelera solo archivos clasificados como basura (Temporal, Caché, Log, Dump)"/>
+                            ToolTip="Envía a la Papelera los archivos que marques (confirmación requerida)"/>
                 </StackPanel>
+
+                <Border Style="{StaticResource PanelSuave}" Margin="0,16,0,0" Padding="16,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Espacio en disco" Style="{StaticResource SeccionTitulo}"/>
+                            <TextBlock x:Name="TxtDiscoLibre" Text="—" Style="{StaticResource MetricaValor}" FontSize="22" Margin="0,8,0,0"/>
+                            <TextBlock Text="Libres / capacidad de la unidad" Style="{StaticResource MetricaEtiqueta}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Después de la limpieza" Style="{StaticResource SeccionTitulo}"/>
+                            <TextBlock x:Name="TxtDiscoTrasLimpieza" Text="—" Style="{StaticResource MetricaValor}" FontSize="22" Margin="0,8,0,0"/>
+                            <TextBlock Text="Estimado con la selección actual" Style="{StaticResource MetricaEtiqueta}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
                 <StackPanel Orientation="Horizontal" Margin="0,16,0,8">
                     <Ellipse x:Name="PuntoEstado" Width="8" Height="8" Fill="{StaticResource PlataTenue}" VerticalAlignment="Center"/>
@@ -188,7 +278,11 @@
                     <Button x:Name="BtnLimpiarArchivos" DockPanel.Dock="Right" Style="{StaticResource BotonContorno}"
                             IsEnabled="False" Click="BtnLimpiar_Click" Margin="12,0,0,0"
                             Content="Limpiar selección"
-                            ToolTip="Envía a la Papelera solo archivos clasificados como basura"/>
+                            ToolTip="Envía a la Papelera los archivos marcados (confirmación requerida)"/>
+                    <Button x:Name="BtnSeleccionarBasura" DockPanel.Dock="Right" Style="{StaticResource BotonChico}"
+                            Click="BtnSeleccionarBasura_Click" Margin="12,0,0,0"
+                            Content="Marcar basura"
+                            ToolTip="Selecciona Temporal/Cache/Log/Dump clasificados"/>
                     <Border DockPanel.Dock="Right" Style="{StaticResource InsigniaConteo}">
                         <TextBlock x:Name="TxtConteo" Text="0 archivos" Foreground="{StaticResource Acento}"
                                    FontWeight="SemiBold" FontSize="12"/>
@@ -224,9 +318,16 @@
                               VirtualizingPanel.VirtualizationMode="Recycling"
                               SelectionChanged="ListaArchivos_SelectionChanged">
                         <DataGrid.Columns>
-                            <DataGridCheckBoxColumn Header="" Width="44"
-                                                    Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
-                                                    IsReadOnly="False" CanUserSort="False"/>
+                            <DataGridTemplateColumn Header="" Width="48" CanUserSort="False" IsReadOnly="False">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                                  VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                  Focusable="False"
+                                                  PreviewMouseLeftButtonDown="FileCheckBox_PreviewMouseLeftButtonDown"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTemplateColumn Header="Nombre" Width="2*" SortMemberPath="FileName" CanUserSort="True" IsReadOnly="True">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -253,6 +354,21 @@
                         <TextBlock Text="Espacio total analizado" Style="{StaticResource SeccionTitulo}"/>
                         <TextBlock x:Name="EspacioTotal" Text="0" Style="{StaticResource MetricaValor}" Margin="0,10,0,0"/>
                         <TextBlock Text="Archivos procesados correctamente" Style="{StaticResource MetricaEtiqueta}" Margin="0,4,0,16"/>
+
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Espacio en disco" Style="{StaticResource SeccionTitulo}"/>
+                                <TextBlock x:Name="TxtDiscoLibreStats" Text="—" Style="{StaticResource MetricaValor}" FontSize="22" Margin="0,8,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Después de la limpieza" Style="{StaticResource SeccionTitulo}"/>
+                                <TextBlock x:Name="TxtDiscoTrasLimpiezaStats" Text="—" Style="{StaticResource MetricaValor}" FontSize="22" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Grid>
 
                         <Grid>
                             <Grid.ColumnDefinitions>

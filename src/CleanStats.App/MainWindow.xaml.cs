@@ -26,6 +26,10 @@ public partial class MainWindow : System.Windows.Window
     public ChartsGraph storageGraph { get; } = new();
     public ICollectionView filterCollection {  get; set; }
     private long _lastProgressUiUpdate;
+    private bool _syncingSelection;
+    private long _driveTotalBytes;
+    private long _driveFreeBytes;
+    private bool _driveInfoAvailable;
 
     public MainWindow(IScanCoordinator scanCoordinator, IFileCleaner fileCleaner)
     {
@@ -90,6 +94,7 @@ public partial class MainWindow : System.Windows.Window
 
                     var fileScanRow = ConvertToFileScanRow(
                         fileEntry, classificationResult);
+                    fileScanRow.IsSelected = fileScanRow.IsPreferredJunk;
                     fileScanRow.PropertyChanged += FileScanRow_PropertyChanged;
                     rows.Add(fileScanRow);
                 }
@@ -98,14 +103,17 @@ public partial class MainWindow : System.Windows.Window
                 filterCollection.Filter = FileRowFilter;
                 ListaArchivos.ItemsSource = filterCollection;
                 ApplyFileFilters();
+                SyncDataGridSelectionFromRows();
                 LoadFileCategoryChart(result.Classifications);
                 LoadStorageByCategory(result);
                 LoadStorageSummary(result);
+                RefreshDiskSpaceInfo(options.RootPath);
                 UpdateCleanButtonState();
             }
             else
             {
                 TxtConteo.Text = "0 archivos";
+                ClearDiskSpaceInfo();
                 UpdateCleanButtonState();
             }
 
@@ -153,22 +161,72 @@ public partial class MainWindow : System.Windows.Window
 
     private void ListaArchivos_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (rows is null)
+        if (_syncingSelection || rows is null)
         {
             return;
         }
 
-        foreach (FileScanRow added in e.AddedItems.OfType<FileScanRow>())
+        // Extended sin modificadores reemplaza SelectedItems: sincronizar marcas con la selección del grid.
+        _syncingSelection = true;
+        try
         {
-            added.IsSelected = true;
-        }
+            foreach (FileScanRow added in e.AddedItems.OfType<FileScanRow>())
+            {
+                added.IsSelected = true;
+            }
 
-        foreach (FileScanRow removed in e.RemovedItems.OfType<FileScanRow>())
+            foreach (FileScanRow removed in e.RemovedItems.OfType<FileScanRow>())
+            {
+                removed.IsSelected = false;
+            }
+        }
+        finally
         {
-            removed.IsSelected = false;
+            _syncingSelection = false;
         }
 
         UpdateCleanButtonState();
+        UpdateCleanupEstimate();
+    }
+
+    /// <summary>
+    /// Evita que el click del checkbox reemplace la selección del DataGrid (y desmarque el resto).
+    /// El checkbox es multi-select independiente; Ctrl/Shift siguen vía SelectionChanged.
+    /// </summary>
+    private void FileCheckBox_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.CheckBox { DataContext: FileScanRow row })
+        {
+            return;
+        }
+
+        e.Handled = true;
+
+        bool newValue = !row.IsSelected;
+        row.IsSelected = newValue;
+
+        _syncingSelection = true;
+        try
+        {
+            if (newValue)
+            {
+                if (!ListaArchivos.SelectedItems.Contains(row))
+                {
+                    ListaArchivos.SelectedItems.Add(row);
+                }
+            }
+            else
+            {
+                ListaArchivos.SelectedItems.Remove(row);
+            }
+        }
+        finally
+        {
+            _syncingSelection = false;
+        }
+
+        UpdateCleanButtonState();
+        UpdateCleanupEstimate();
     }
 
     private void FileScanRow_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -176,17 +234,133 @@ public partial class MainWindow : System.Windows.Window
         if (e.PropertyName == nameof(FileScanRow.IsSelected))
         {
             UpdateCleanButtonState();
+            UpdateCleanupEstimate();
+        }
+    }
+
+    private void BtnSeleccionarBasura_Click(object sender, RoutedEventArgs e)
+    {
+        if (rows is null || rows.Count == 0)
+        {
+            return;
+        }
+
+        _syncingSelection = true;
+        try
+        {
+            ListaArchivos.SelectedItems.Clear();
+            foreach (var row in rows)
+            {
+                row.IsSelected = row.IsPreferredJunk;
+                if (row.IsSelected)
+                {
+                    ListaArchivos.SelectedItems.Add(row);
+                }
+            }
+        }
+        finally
+        {
+            _syncingSelection = false;
+        }
+
+        UpdateCleanButtonState();
+        UpdateCleanupEstimate();
+    }
+
+    private void SyncDataGridSelectionFromRows()
+    {
+        if (rows is null)
+        {
+            return;
+        }
+
+        _syncingSelection = true;
+        try
+        {
+            ListaArchivos.SelectedItems.Clear();
+            foreach (var row in rows.Where(r => r.IsSelected))
+            {
+                ListaArchivos.SelectedItems.Add(row);
+            }
+        }
+        finally
+        {
+            _syncingSelection = false;
         }
     }
 
     private void UpdateCleanButtonState()
     {
-        int cleanableSelected = rows?.Count(r => r.IsSelected && r.CanClean) ?? 0;
-        bool enabled = cleanableSelected > 0;
+        int selectedCount = rows?.Count(r => r.IsSelected) ?? 0;
+        bool enabled = selectedCount > 0;
         BtnLimpiar.IsEnabled = enabled;
         BtnLimpiarArchivos.IsEnabled = enabled;
         BtnLimpiar.Opacity = enabled ? 1.0 : 0.55;
         BtnLimpiarArchivos.Opacity = enabled ? 1.0 : 0.55;
+    }
+
+    private void RefreshDiskSpaceInfo(string rootPath)
+    {
+        try
+        {
+            string? root = Path.GetPathRoot(Path.GetFullPath(rootPath));
+            if (string.IsNullOrWhiteSpace(root))
+            {
+                ClearDiskSpaceInfo();
+                return;
+            }
+
+            var drive = new DriveInfo(root);
+            if (!drive.IsReady)
+            {
+                ClearDiskSpaceInfo();
+                return;
+            }
+
+            _driveTotalBytes = drive.TotalSize;
+            _driveFreeBytes = drive.AvailableFreeSpace;
+            _driveInfoAvailable = true;
+
+            string label =
+                $"{ConvertSizeToReadableFormat(_driveFreeBytes)} libres de {ConvertSizeToReadableFormat(_driveTotalBytes)}";
+            TxtDiscoLibre.Text = label;
+            TxtDiscoLibreStats.Text = label;
+            UpdateCleanupEstimate();
+        }
+        catch
+        {
+            ClearDiskSpaceInfo();
+        }
+    }
+
+    private void ClearDiskSpaceInfo()
+    {
+        _driveInfoAvailable = false;
+        _driveTotalBytes = 0;
+        _driveFreeBytes = 0;
+        TxtDiscoLibre.Text = "—";
+        TxtDiscoLibreStats.Text = "—";
+        TxtDiscoTrasLimpieza.Text = "—";
+        TxtDiscoTrasLimpiezaStats.Text = "—";
+    }
+
+    private void UpdateCleanupEstimate()
+    {
+        if (!_driveInfoAvailable)
+        {
+            TxtDiscoTrasLimpieza.Text = "—";
+            TxtDiscoTrasLimpiezaStats.Text = "—";
+            return;
+        }
+
+        long selectedBytes = rows?.Where(r => r.IsSelected).Sum(r => r.FileSize) ?? 0;
+        long after = DiskSpaceEstimate.EstimateFreeAfterCleanup(
+            _driveFreeBytes,
+            selectedBytes,
+            _driveTotalBytes);
+        string label = ConvertSizeToReadableFormat(after);
+        TxtDiscoTrasLimpieza.Text = label;
+        TxtDiscoTrasLimpiezaStats.Text = label;
     }
 
     private async void BtnLimpiar_Click(object sender, RoutedEventArgs e)
@@ -212,28 +386,23 @@ public partial class MainWindow : System.Windows.Window
             return;
         }
 
-        var cleanable = selected.Where(r => r.CanClean).ToList();
-        var rejected = selected.Count - cleanable.Count;
+        int preferred = selected.Count(r => r.IsPreferredJunk);
+        int manual = selected.Count - preferred;
+        long selectedBytes = selected.Sum(r => r.FileSize);
 
-        if (cleanable.Count == 0)
-        {
-            MessageBox.Show(
-                "Ningún archivo seleccionado es elegible para limpieza.\n\n" +
-                "Solo se pueden enviar a la Papelera archivos con estado Clasificado " +
-                "y categoría Temporal, Cache, Log o Dump.",
-                "Limpiar selección",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-            return;
-        }
+        string manualNote = manual > 0
+            ? $"\n\nIncluye {manual} archivo(s) marcados manualmente (Otro / pendiente / sin clasificar)."
+            : string.Empty;
 
-        string rejectNote = rejected > 0
-            ? $"\n\nSe omitirán {rejected} seleccionados no elegibles (Otro / pendiente de revisión / sin clasificar)."
+        string estimateNote = _driveInfoAvailable
+            ? $"\nEspacio estimado tras limpiar: {ConvertSizeToReadableFormat(DiskSpaceEstimate.EstimateFreeAfterCleanup(_driveFreeBytes, selectedBytes, _driveTotalBytes))}."
             : string.Empty;
 
         var confirm = MessageBox.Show(
-            $"Se enviarán {cleanable.Count} archivo(s) a la Papelera de reciclaje." +
-            rejectNote +
+            $"Se enviarán {selected.Count} archivo(s) a la Papelera de reciclaje " +
+            $"({ConvertSizeToReadableFormat(selectedBytes)})." +
+            manualNote +
+            estimateNote +
             "\n\nNo se borran de forma permanente. ¿Continuar?",
             "Confirmar limpieza",
             MessageBoxButton.YesNo,
@@ -252,7 +421,7 @@ public partial class MainWindow : System.Windows.Window
 
         try
         {
-            var paths = cleanable.Select(r => r.FilePath).ToArray();
+            var paths = selected.Select(r => r.FilePath).ToArray();
             FileCleanResult result = await _fileCleaner.SoftDeleteAsync(paths, CancellationToken.None);
 
             var removedPaths = new HashSet<string>(
@@ -261,13 +430,21 @@ public partial class MainWindow : System.Windows.Window
                     .Select(i => i.FilePath),
                 StringComparer.OrdinalIgnoreCase);
 
-            foreach (var row in cleanable.Where(r => removedPaths.Contains(r.FilePath)).ToList())
+            foreach (var row in selected.Where(r => removedPaths.Contains(r.FilePath)).ToList())
             {
                 row.PropertyChanged -= FileScanRow_PropertyChanged;
                 rows.Remove(row);
             }
 
             ApplyFileFilters();
+            if (!string.IsNullOrWhiteSpace(TxtRuta.Text))
+            {
+                RefreshDiskSpaceInfo(TxtRuta.Text);
+            }
+            else
+            {
+                UpdateCleanupEstimate();
+            }
 
             string failures = string.Join(
                 Environment.NewLine,
@@ -309,6 +486,7 @@ public partial class MainWindow : System.Windows.Window
         {
             BtnIniciar.IsEnabled = true;
             UpdateCleanButtonState();
+            UpdateCleanupEstimate();
         }
     }
 
@@ -411,13 +589,13 @@ public partial class MainWindow : System.Windows.Window
              .GroupBy(c => c.Category)
              .Select(gp => new ItemData
              {
-                 nombre = gp.Key.ToString(),
+                 nombre = ConvertCategoryToReadableFormat(gp.Key),
                  valor = gp.Count(),
                  color = GetCategoryColor(gp.Key.ToString())
              })
              .ToList();
 
-        rowGraph.PieChart(filesByCategory, false);
+        rowGraph.CategoryHorizontalBars(filesByCategory, isStorage: false);
     }
     public void LoadStorageByCategory(ScanResult result)
     {
@@ -426,7 +604,7 @@ public partial class MainWindow : System.Windows.Window
             .GroupBy(c => c.Category)
             .Select(gp => new ItemData
             {
-                nombre = gp.Key.ToString(),
+                nombre = ConvertCategoryToReadableFormat(gp.Key),
                 valor = gp.Sum(c =>
                     filesById.TryGetValue(c.FileEntryId, out var file)
                         ? file.Size
@@ -435,7 +613,7 @@ public partial class MainWindow : System.Windows.Window
             })
             .ToList();
 
-        storageGraph.PieChart(storageByCategory, true);
+        storageGraph.CategoryHorizontalBars(storageByCategory, isStorage: true);
     }
     public void LoadStorageSummary(ScanResult result)
     {
@@ -492,6 +670,7 @@ public partial class MainWindow : System.Windows.Window
         filterCollection.Refresh();
         UpdateVisibleCount();
         UpdateCleanButtonState();
+        UpdateCleanupEstimate();
     }
 
     private bool FileRowFilter(object obj)

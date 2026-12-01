@@ -32,7 +32,9 @@ public class FileScanRow : INotifyPropertyChanged
         }
     }
 
-    public bool CanClean => CleanStats.Core.CleanEligibility.IsCleanable(Category, Status);
+    public bool IsPreferredJunk => CleanStats.Core.CleanEligibility.IsPreferredJunk(Category, Status);
+
+    public bool CanClean => CleanStats.Core.CleanEligibility.IsCleanable(this);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
